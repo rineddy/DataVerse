@@ -411,7 +411,7 @@ th { background: var(--surface); }
 </tr>
 <tr>
 <td>Chargement</td>
-<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec <code>Appear</code> (voir « Animations »)</td>
+<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec <code>Appear</code> et disparaissent avec <code>Disappear</code> (voir « Animations »)</td>
 </tr>
 <tr>
 <td>SQL Server inaccessible <em>(provisoire)</em></td>
@@ -694,12 +694,17 @@ th { background: var(--surface); }
 </tr>
 <tr>
 <td><code>Appear</code></td>
-<td>Apparition d'un coup, sans fondu, après 0,3 seconde, pour éviter un clignotement si la lecture est rapide</td>
+<td>Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu. La courbe est <code>easeOutCubic</code> : départ rapide, puis ralentissement. Elle pousse la liste progressivement</td>
+<td>Texte « Synchro des données » et barre de progression</td>
+</tr>
+<tr>
+<td><code>Disappear</code></td>
+<td>Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu. La courbe est <code>easeInCubic</code> : départ lent, puis accélération. La liste remonte progressivement</td>
 <td>Texte « Synchro des données » et barre de progression</td>
 </tr>
 </tbody>
 </table>
-<p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. <code>Appear</code> ne change pas.</p>
+<p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. Avec <code>Appear</code> et <code>Disappear</code>, la zone apparaît et disparaît d'un coup, sans glisser.</p>
 <h3 id="formatage-des-dates">Formatage des dates</h3>
 <table>
 <thead>

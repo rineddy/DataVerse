@@ -57,14 +57,25 @@ h1 .icon { width: 1em; height: 1em; }
 .missing-value { display: inline-block; flex: none; width: 16px; color: var(--text); text-align: center; }
 .ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Le chargement n'apparaît qu'après 0,3 s */
-.loading { display: flex; align-items: center; gap: 12px; padding: 8px 0; white-space: nowrap; animation: appear 0s 0.3s both; }
-.loading.prerendered { visibility: hidden; }
-@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+/* Chargement : le contenu est calé en bas, il glisse avec la zone qui s'agrandit ou se réduit.
+   Fermée, la zone annule avec -12px l'espace qui la sépare du filtre. */
+.loading {
+    display: flex; flex-flow: wrap; flex: none; align-content: end; align-items: center; gap: 12px; overflow: hidden; white-space: nowrap;
+    height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; visibility: hidden;
+    transition: all 0.2s cubic-bezier(0.32, 0, 0.67, 0); /* Disappear : easeInCubic */
+}
+.loading.open {
+    height: 40px; margin-top: 0; padding-bottom: 8px; opacity: 1; visibility: visible;
+    transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1); /* Appear : easeOutCubic */
+}
+/* Départ d'Appear quand la zone est ouverte dès l'affichage de la page */
+@starting-style { .loading.open { height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .loading { transition-duration: 0s; } }
 /* Durée inconnue : un segment parcourt la barre en boucle */
 .progress-bar { flex: 1; min-width: 0; height: 6px; overflow: hidden; background: var(--border); border-radius: 3px; }
 .progress-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); border-radius: 3px; animation: progress 1.5s linear infinite; }
 @keyframes progress { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+.loading:not(.open) .progress-bar::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .progress-bar::before { animation-duration: 4s; } }
 
 /* Liste défilante : le cadre donne la hauteur de la zone (100cqh) à la dernière section */

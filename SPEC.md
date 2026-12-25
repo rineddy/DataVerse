@@ -241,7 +241,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Cas | Affichage |
 |---|---|
 | Liste vide | « Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien |
-| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `Appear` (voir « Animations ») |
+| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `Appear` et disparaissent avec `Disappear` (voir « Animations ») |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
 La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt avec `Progress` (voir « Animations »).
@@ -365,9 +365,10 @@ Chrono             Calendar           Sync
 |---|---|---|
 | `Spin` | Rotation autour du centre de l'icône, dans le sens des aiguilles d'une montre : un tour par seconde, en boucle, à vitesse constante | Icône `Spinner` des statuts En cours et Nouvel essai, dans la liste des jobs et le Détail du Job, mais pas dans le filtre |
 | `Progress` | Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 1,5 seconde, en boucle, à vitesse constante | Barre de progression pendant un chargement |
-| `Appear` | Apparition d'un coup, sans fondu, après 0,3 seconde, pour éviter un clignotement si la lecture est rapide | Texte « Synchro des données » et barre de progression |
+| `Appear` | Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu. La courbe est `easeOutCubic` : départ rapide, puis ralentissement. Elle pousse la liste progressivement | Texte « Synchro des données » et barre de progression |
+| `Disappear` | Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu. La courbe est `easeInCubic` : départ lent, puis accélération. La liste remonte progressivement | Texte « Synchro des données » et barre de progression |
 
-Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. `Appear` ne change pas.
+Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. Avec `Appear` et `Disappear`, la zone apparaît et disparaît d'un coup, sans glisser.
 
 ### Formatage des dates
 

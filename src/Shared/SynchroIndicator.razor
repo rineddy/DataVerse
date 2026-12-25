@@ -1,6 +1,10 @@
-@* Chargement d'une liste. Le CSS retarde son apparition pour éviter un clignotement.
-   Invisible dans le prérendu : sinon, il disparaîtrait un instant quand la page devient interactive. *@
-<div class="loading @(RendererInfo.IsInteractive ? null : "prerendered")" role="status">
+@* Chargement d'une liste. Toujours présent dans la page : le CSS le fait glisser quand il s'ouvre ou se ferme.
+   Fermé dans le prérendu : sinon, il disparaîtrait un instant quand la page devient interactive. *@
+<div class="loading @(IsVisible && RendererInfo.IsInteractive ? "open" : null)" role="status">
     <span>Synchro des données</span>
     <div class="progress-bar" role="progressbar" aria-label="Synchro des données"></div>
 </div>
+
+@code {
+    [Parameter, EditorRequired] public bool IsVisible { get; set; }
+}
