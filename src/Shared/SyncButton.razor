@@ -14,7 +14,7 @@
 </button>
 
 @code {
-    /// <summary>Fin de la dernière lecture, ou <c>null</c> avant la première.</summary>
+    /// <summary>Heure de la liste affichée, ou <c>null</c> avant la première.</summary>
     [Parameter, EditorRequired] public DateTime? LastSyncDate { get; set; }
 
     [Parameter] public EventCallback SyncRequested { get; set; }

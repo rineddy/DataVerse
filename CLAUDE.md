@@ -47,6 +47,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/SelectableList.razor`, `Shared/SelectableRow.razor` | Liste défilante et ses lignes, avec sélection au clavier |
 | `Shared/StatusBadge.razor` | Statut avec icône et couleur |
 | `Shared/MissingValue.razor`, `Shared/DateFormats.cs` | Tiret d'un champ absent, formats de date |
+| `Shared/SyncedListCache.cs`, `Shared/SyncedList.cs` | Dernière liste lue et son heure, gardées en mémoire pour tous les utilisateurs |
 | `Shared/SyncButton.razor` | Bouton Synchro, avec l'heure de la dernière lecture |
 | `Shared/PeriodPicker.razor` | Bouton de période et son calendrier, pour les filtres |
 | `Shared/LoadingIndicator.razor` | Spinner affiché pendant la lecture d'une liste |
@@ -56,7 +57,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/AppExtensions.cs` | Adresses affichées, ouverture du navigateur |
 | `wwwroot/app.css` | Styles |
 
-`JobSamples` et `LogSamples` contiennent les jeux de données fictifs de `SPEC.md`. `JobStore` et `LogStore` les lisent, en attendant la vraie source.
+`JobSamples` et `LogSamples` contiennent les jeux de données fictifs de `SPEC.md`. `JobStore` et `LogStore` les lisent, en attendant la vraie source, et gardent le résultat dans un `SyncedListCache`.
 
 ### Ajouter une fonctionnalité
 

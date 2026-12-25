@@ -75,7 +75,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 - **Titre :** « Jobs SSIS », précédé de l'icône `Jobs`, dans la couleur et à la taille du titre.
 - **Synchro :** un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). Les critères et le job sélectionné sont conservés. Il est désactivé pendant un chargement.
   - **Texte :** l'heure de la dernière synchro, l'icône `Sync`, puis « Synchro » : `14:32 ⟳ Synchro`.
-  - **Heure :** au format `Horaire`, celle de la fin de la dernière lecture des jobs dans cet onglet, à l'ouverture de la vue ou par ce bouton. Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
+  - **Heure :** au format `Horaire`, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
   - **Nom :** le nom contient le texte saisi dans le champ « Nom du job », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec la même icône ou le même tiret que dans la liste et le libellé au survol. `Spinner` n'y tourne pas. Un clic, Entrée ou Espace active ou désactive le bouton. Plusieurs choix possibles : le job a l'un des statuts choisis.
@@ -169,7 +169,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 ### Logs applicatifs
 
 - **Titre :** « Logs applicatifs », précédé de l'icône `Logs`, dans la couleur et à la taille du titre.
-- **Synchro :** le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière lecture des logs.
+- **Synchro :** le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière synchro des logs affichés.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
   - **Nom ou commentaire :** le composant, l'application ou le commentaire contient le texte saisi dans le champ « Nom ou commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.
@@ -402,8 +402,16 @@ Une entrée est identifiée par son code, unique pour chaque log.
 
 ### Sources
 
-- **Jobs et logs :** lus depuis SQL Server. L'application ne les copie pas et ne les modifie pas *(provisoire)*.
+- **Jobs et logs :** lus depuis SQL Server. L'application ne les modifie pas *(provisoire)* et n'en garde une copie qu'en mémoire (voir « Cache »).
 - **État de l'application :** enregistré par DataVerse dans `dataverse.db` (SQLite), à côté de l'exe. Par exemple, l'historique des filtres et l'historique des recherches.
+
+### Cache
+
+- **Contenu :** la dernière liste lue des jobs et celle des logs, chacune avec l'heure de sa synchro. Il est en mémoire et commun à tous les utilisateurs.
+- **Ouverture d'une vue :** elle affiche aussitôt le cache, sans relire la source. S'il est vide, elle lit la source et le remplit.
+- **Synchro :** le bouton relit toujours la source et remplace le cache. Les demandes faites pendant une lecture attendent son résultat, sans en lancer une autre. Si la lecture échoue, le cache précédent est conservé.
+- **Autres navigateurs déjà ouverts :** ils gardent leur liste et leur heure jusqu'à la prochaine ouverture de la vue ou un clic sur Synchro.
+- **Arrêt de l'application :** le cache est perdu.
 
 ### Modèles de données
 

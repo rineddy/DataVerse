@@ -7,7 +7,7 @@
 <PageTitle>Jobs SSIS - DataVerse</PageTitle>
 
 <h1><IconOnly Shape="@IconShapes.Jobs" />Jobs SSIS</h1>
-<JobFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="LoadAsync" LastSyncDate="_lastSyncDate"
+<JobFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="SyncAsync" LastSyncDate="_lastSyncDate"
            IsDisabled="_isLoading" />
 
 @if (_isLoading)
@@ -104,17 +104,22 @@ else
         // Le prérendu n'attend pas les données : il affiche tout de suite la page en chargement.
         if (RendererInfo.IsInteractive)
         {
-            await LoadAsync();
+            Show(await Store.GetAsync());
         }
     }
 
     public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
-    private async Task LoadAsync()
+    private async Task SyncAsync()
     {
         _isLoading = true;
-        _jobs = await Store.GetAllAsync();
-        _lastSyncDate = DateTime.Now;
+        Show(await Store.SyncAsync());
+    }
+
+    private void Show(SyncedList<JobItem> jobs)
+    {
+        _jobs = jobs.Items;
+        _lastSyncDate = jobs.SyncDate;
         ApplyCriteria(_criteria);
         _isLoading = false;
     }
