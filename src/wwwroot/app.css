@@ -57,10 +57,15 @@ h1 .icon { width: 1em; height: 1em; }
 .missing-value { display: inline-block; flex: none; width: 16px; color: var(--text); text-align: center; }
 .ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Le spinner n'apparaît qu'après 0,3 s */
-.loading { display: grid; justify-items: center; padding: 24px; animation: appear 0s 0.3s both; }
+/* Le chargement n'apparaît qu'après 0,3 s */
+.loading { display: flex; align-items: center; gap: 12px; padding: 8px 0; white-space: nowrap; animation: appear 0s 0.3s both; }
 .loading.prerendered { visibility: hidden; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+/* Durée inconnue : un segment parcourt la barre en boucle */
+.progress-bar { flex: 1; min-width: 0; height: 6px; overflow: hidden; background: var(--border); border-radius: 3px; }
+.progress-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); border-radius: 3px; animation: progress 1.5s linear infinite; }
+@keyframes progress { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+@media (prefers-reduced-motion: reduce) { .progress-bar::before { animation-duration: 4s; } }
 
 /* Liste défilante : le cadre donne la hauteur de la zone (100cqh) à la dernière section */
 .selectable-list { flex: 1; min-height: 0; margin: 0 -16px; container-type: size; }
@@ -95,6 +100,8 @@ h1 .icon { width: 1em; height: 1em; }
 .filter:disabled * { cursor: default; }
 .filter-name, .filter-status, .period-button { height: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .sync-button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: var(--action); border: 0; border-radius: 6px; white-space: nowrap; }
+/* Seulement si le filtre est actif : sinon, il est déjà atténué */
+.filter:enabled .sync-button:disabled { opacity: 0.5; cursor: default; }
 .sync-button:hover:enabled { background: var(--action-hover); }
 /* Même largeur avec le tiret qu'avec l'heure */
 .sync-time { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }

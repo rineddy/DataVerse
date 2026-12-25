@@ -8,13 +8,14 @@
 
 <h1><IconOnly Shape="@IconShapes.Logs" />Logs applicatifs</h1>
 <LogFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="SyncAsync" LastSyncDate="_lastSyncDate"
-           IsDisabled="_isLoading" />
+           IsSyncing="_isSyncing" IsDisabled="!HasLoaded" />
 
-@if (_isLoading)
+@if (_isSyncing)
 {
-    <LoadingIndicator />
+    <SynchroIndicator />
 }
-else
+
+@if (HasLoaded)
 {
     @if (_logs.Count == 0)
     {
@@ -51,7 +52,7 @@ else
 @if (Code is not null)
 {
     <DetailPanel>
-        @if (!_isLoading)
+        @if (HasLoaded)
         {
             <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
         }
@@ -64,7 +65,10 @@ else
     private IReadOnlyList<string> _rowIds = [];
     private LogCriteria _criteria = new();
     private DateTime? _lastSyncDate;
-    private bool _isLoading = true;
+    private bool _isSyncing = true;
+
+    /// <summary>Faux jusqu'à la fin de la première lecture : il n'y a encore rien à afficher.</summary>
+    private bool HasLoaded => _lastSyncDate is not null;
 
     /// <summary>Adresses demandées par le filtre et pas encore confirmées par le navigateur.</summary>
     private readonly List<string> _pendingAddresses = [];
@@ -89,7 +93,7 @@ else
 
     private async Task SyncAsync()
     {
-        _isLoading = true;
+        _isSyncing = true;
         Show(await Store.SyncAsync());
     }
 
@@ -98,7 +102,7 @@ else
         _logs = logs.Items;
         _lastSyncDate = logs.SyncDate;
         ApplyCriteria(_criteria);
-        _isLoading = false;
+        _isSyncing = false;
     }
 
     private string AddressOf(string? id) => (id is null ? "/logs" : $"/logs/{id}") + _criteria.ToQuery();

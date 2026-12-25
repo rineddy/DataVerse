@@ -1,5 +1,5 @@
 <fieldset class="filter log-filter" aria-label="Filtre des logs" disabled="@IsDisabled">
-    <SyncButton LastSyncDate="LastSyncDate" SyncRequested="SyncRequested" />
+    <SyncButton LastSyncDate="LastSyncDate" SyncRequested="SyncRequested" IsDisabled="IsSyncing" />
     <div class="filter-criteria">
         <input class="filter-name" type="text" placeholder="App ou Composant ou Commentaire" aria-label="App ou Composant ou Commentaire" autocomplete="off" spellcheck="false"
                @bind:get="Criteria.Text" @bind:set="ChangeTextAsync" @bind:event="oninput" />
@@ -38,7 +38,10 @@
     /// <summary>Heure de la synchro des logs affichés, ou <c>null</c> avant la première.</summary>
     [Parameter] public DateTime? LastSyncDate { get; set; }
 
-    /// <summary>Désactive tout le filtre, pendant le chargement.</summary>
+    /// <summary>Désactive le bouton Synchro, pendant une lecture.</summary>
+    [Parameter] public bool IsSyncing { get; set; }
+
+    /// <summary>Désactive tout le filtre, avant la fin de la première lecture.</summary>
     [Parameter] public bool IsDisabled { get; set; }
 
     private Task ChangeTextAsync(string? text) =>

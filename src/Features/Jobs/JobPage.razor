@@ -8,13 +8,14 @@
 
 <h1><IconOnly Shape="@IconShapes.Jobs" />Jobs SSIS</h1>
 <JobFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="SyncAsync" LastSyncDate="_lastSyncDate"
-           IsDisabled="_isLoading" />
+           IsSyncing="_isSyncing" IsDisabled="!HasLoaded" />
 
-@if (_isLoading)
+@if (_isSyncing)
 {
-    <LoadingIndicator />
+    <SynchroIndicator />
 }
-else
+
+@if (HasLoaded)
 {
     @if (_jobs.Count == 0)
     {
@@ -75,7 +76,7 @@ else
 @if (Id is not null)
 {
     <DetailPanel>
-        @if (!_isLoading)
+        @if (HasLoaded)
         {
             <JobDetail Job="_jobs.FirstOrDefault(job => job.Id == Id)" CloseAddress="@AddressOf(null)" />
         }
@@ -88,7 +89,10 @@ else
     private IReadOnlyList<string> _rowIds = [];
     private JobCriteria _criteria = new();
     private DateTime? _lastSyncDate;
-    private bool _isLoading = true;
+    private bool _isSyncing = true;
+
+    /// <summary>Faux jusqu'à la fin de la première lecture : il n'y a encore rien à afficher.</summary>
+    private bool HasLoaded => _lastSyncDate is not null;
 
     /// <summary>Adresses demandées par le filtre et pas encore confirmées par le navigateur.</summary>
     private readonly List<string> _pendingAddresses = [];
@@ -111,7 +115,7 @@ else
 
     private async Task SyncAsync()
     {
-        _isLoading = true;
+        _isSyncing = true;
         Show(await Store.SyncAsync());
     }
 
@@ -120,7 +124,7 @@ else
         _jobs = jobs.Items;
         _lastSyncDate = jobs.SyncDate;
         ApplyCriteria(_criteria);
-        _isLoading = false;
+        _isSyncing = false;
     }
 
     private static DateOnly? GetRunDay(JobItem job) =>

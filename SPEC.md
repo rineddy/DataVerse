@@ -73,7 +73,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ### Jobs SSIS
 
 - **Titre :** « Jobs SSIS », précédé de l'icône `Jobs`, dans la couleur et à la taille du titre.
-- **Synchro :** un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). Les critères et le job sélectionné sont conservés. Il est désactivé pendant un chargement.
+- **Synchro :** un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). La liste reste affichée et utilisable pendant la lecture, puis se met à jour sur place. Les critères, le job sélectionné et la position de défilement sont conservés. Le bouton est désactivé pendant un chargement.
   - **Texte :** l'heure de la dernière synchro, l'icône `Sync`, puis « Synchro » : `14:32 ⟳ Synchro`.
   - **Heure :** au format `Horaire`, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
@@ -241,10 +241,13 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Cas | Affichage |
 |---|---|
 | Liste vide | « Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien |
-| Chargement | L'icône `Spinner` dans le MainPanel, à la place de la liste, après 0,3 s pour éviter un clignotement |
+| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent après 0,3 s pour éviter un clignotement |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
-Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
+La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt en boucle, de gauche à droite, en 1,5 seconde, ou en 4 secondes si les animations réduites sont activées dans le système.
+
+- **Première lecture**, quand il n'y a encore rien à afficher : la barre est à la place de la liste. Le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
+- **Synchro suivante :** la barre est au-dessus de la liste. La liste, le filtre et le détail restent affichés et utilisables ; seul le bouton Synchro est désactivé.
 
 ## Présentation
 
@@ -254,7 +257,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 
 | Rôle | Nom | Code | Usages |
 |---|---|---|---|
-| **Traits** | `Border` | `#3a3d42` | Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, barre qui suit le bouton Synchro |
+| **Traits** | `Border` | `#3a3d42` | Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, barre qui suit le bouton Synchro, fond de la barre de progression |
 | | `Focus` | `#8ab8ff` | Contour de la ligne sélectionnée au clavier, du champ, du bouton ou du jour actif du filtre |
 | **Fonds** | `Background` | `#121212` | MainPanel et DetailPanel |
 | | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre |
@@ -264,7 +267,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 | | `Selected` | `#22344d` | Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre |
 | **Textes** | `Text` | `#ffffff` | Titres et contenu, texte saisi et libellés du filtre |
 | | `MutedText` | `#a0a6b0` | Libellés du détail, commentaire dans la liste des logs, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job », « App ou Composant ou Commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
-| | `Accent` | `#8ab8ff` | Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre |
+| | `Accent` | `#8ab8ff` | Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre, segment de la barre de progression |
 | **Statuts** | `Running` | `#8ab8ff` | En cours |
 | | `Success` | `#6fd397` | Succès |
 | | `Warning` | `#f0b557` | Alerte, Nouvel essai, Annulé |
@@ -286,7 +289,7 @@ Le tracé fait foi : il suffit, avec les règles ci-dessous, pour redessiner cha
 | `Error` | croix | `M4 4 L12 12 M12 4 L4 12` | Statut Erreur |
 | `Warning` | triangle | `M8 3 L14 13 L2 13 Z` | Statut Alerte |
 | `Canceled` | carré | `M4 4 L12 4 L12 12 L4 12 Z` | Statut Annulé |
-| `Spinner` | trois quarts de cercle, animé | `M8 3 A5 5 0 1 1 3 8` | Statuts En cours et Nouvel essai, chargement d'une liste |
+| `Spinner` | trois quarts de cercle, animé | `M8 3 A5 5 0 1 1 3 8` | Statuts En cours et Nouvel essai |
 | `Chrono` | chronomètre | `M6 1 L10 1 M8 4 A5 5 0 1 1 8 14 A5 5 0 1 1 8 4 M8 9 L10 7` | Durée dans la liste des jobs et le Détail du Job |
 | `Calendar` | calendrier | `M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4` | Planifié dans la liste des jobs et le Détail du Job, bouton de période des filtres |
 | `Jobs` | triangle de lecture | `M5 3 L12 8 L5 13 Z` | Jobs SSIS dans la SideBar et titre de la liste des jobs, Exécuté le dans le Détail du Job |
@@ -386,13 +389,13 @@ Chrono             Calendar           Sync
 
 ## Fonctionnalités
 
-### Consultation des jobs
+### Consultation et filtrage des jobs
 
 Consultation seule *(provisoire)*.
 
 Écrans : Jobs SSIS et Détail du Job.
 
-### Consultation des logs
+### Consultation et filtrage des logs
 
 Consultation seule *(provisoire)*.
 

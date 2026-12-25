@@ -39,7 +39,7 @@ var html = $$"""
     nav a:hover { background: var(--border); }
     nav .level-2 { margin-top: 8px; font-weight: 600; }
     nav .level-3 { padding-left: 28px; color: var(--muted); }
-    main { width: 100%; max-width: 1100px; padding: 24px 40px 80px; }
+    main { min-width: 0; padding: 24px 40px 80px; }
     a { color: var(--accent); }
     h1, h2, h3, h4 { line-height: 1.3; }
     h2 { margin-top: 48px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
