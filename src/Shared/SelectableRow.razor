@@ -1,0 +1,23 @@
+@* Ligne d'une SelectableList : un clic n'importe où ouvre son détail. *@
+<a class="selectable-row @(IsSelected ? "selected" : null)" href="@List.AddressOf(Id)" draggable="false"
+   aria-current="@(IsSelected ? "true" : null)" @ref="_row">
+    @ChildContent
+</a>
+
+@code {
+    private ElementReference _row;
+
+    [CascadingParameter] public required SelectableList List { get; set; }
+    [Parameter, EditorRequired] public required string Id { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool IsSelected => Id == List.SelectedId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsSelected)
+        {
+            await List.ShowSelectedRowAsync(_row);
+        }
+    }
+}

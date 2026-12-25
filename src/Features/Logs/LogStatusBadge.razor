@@ -1,0 +1,14 @@
+<StatusBadge Label="@Display?.Label" Shape="@Display?.Shape" ColorClass="@Display?.ColorClass" IsIconOnly="IsIconOnly" />
+
+@code {
+    [Parameter, EditorRequired] public LogStatus? Status { get; set; }
+    [Parameter] public bool IsIconOnly { get; set; }
+
+    private (string Label, string Shape, string ColorClass)? Display => Status switch
+    {
+        LogStatus.Success => ("Succès", IconShapes.Success, "status-success"),
+        LogStatus.Warning => ("Alerte", IconShapes.Warning, "status-warning"),
+        LogStatus.Error => ("Erreur", IconShapes.Error, "status-error"),
+        _ => null,
+    };
+}

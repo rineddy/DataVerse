@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DataVerse</AssemblyName>
+    <RootNamespace>DataVerse</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <!-- Publication en un seul exe, sans rien à installer. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.*" />
+  </ItemGroup>
+
+  <!-- Le SDK copie wwwroot et son manifeste à côté de l'exe : les embarquer dedans. -->
+  <Target Name="EmbedWebFiles"
+          BeforeTargets="_ComputeFilesToBundle"
+          DependsOnTargets="CopyStaticWebAssetsToPublishDirectory"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(_PublishStaticWebAssetsTargetPath)"
+                             RelativePath="%(_PublishStaticWebAssetsTargetPath.TargetPath)"
+                             ExcludeFromSingleFile="false" />
+      <ResolvedFileToPublish Include="$(PublishDir)$(TargetName).staticwebassets.endpoints.json"
+                             RelativePath="$(TargetName).staticwebassets.endpoints.json"
+                             ExcludeFromSingleFile="false" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Supprimer ensuite les copies laissées à côté de l'exe. -->
+  <Target Name="RemoveLooseWebFiles"
+          AfterTargets="Publish"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <RemoveDir Directories="$(PublishDir)wwwroot" />
+    <Delete Files="$(PublishDir)$(TargetName).staticwebassets.endpoints.json" />
+  </Target>
+
+</Project>

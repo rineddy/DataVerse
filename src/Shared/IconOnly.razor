@@ -1,0 +1,12 @@
+@* Une icône seule, décorative : le texte voisin ou l'élément parent porte le libellé. *@
+<svg class="icon @(IsStatic ? "static" : null)" viewBox="0 0 16 16" aria-hidden="true">
+    <path class="@(Shape == IconShapes.Spinner ? "spinner" : null)" d="@Shape" />
+</svg>
+
+@code {
+    /// <summary>Tracé pris dans <see cref="IconShapes" />.</summary>
+    [Parameter, EditorRequired] public required string Shape { get; set; }
+
+    /// <summary>Empêche <c>Spinner</c> de tourner.</summary>
+    [Parameter] public bool IsStatic { get; set; }
+}

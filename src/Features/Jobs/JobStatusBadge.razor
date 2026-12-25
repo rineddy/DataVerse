@@ -1,0 +1,6 @@
+<StatusBadge Label="@Status?.ToLabel()" Shape="@Status?.ToShape()" ColorClass="@Status?.ToColorClass()" IsIconOnly="IsIconOnly" />
+
+@code {
+    [Parameter, EditorRequired] public JobStatus? Status { get; set; }
+    [Parameter] public bool IsIconOnly { get; set; }
+}

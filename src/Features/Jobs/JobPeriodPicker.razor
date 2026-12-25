@@ -1,0 +1,146 @@
+@* Bouton de période et son calendrier d'un mois. *@
+<div class="period-picker" @onkeydown="CloseOnEscapeAsync">
+    <button type="button" class="period-button @(From is null && To is null ? "empty" : null)" @ref="_button"
+            aria-haspopup="dialog" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="Toggle">
+        <span class="muted"><IconOnly Shape="@IconShapes.Calendar" /></span>@ButtonText
+    </button>
+
+    @if (_isOpen)
+    {
+        <div class="period-backdrop" @onclick="Close"></div>
+        <div class="calendar" role="dialog" aria-label="Période d'exécution">
+            <div class="calendar-header">
+                <button type="button" aria-label="Mois précédent" @onclick="() => ChangeMonth(-1)">‹</button>
+                <span aria-live="polite">@_activeDay.ToString("MMMM yyyy", French)</span>
+                <button type="button" aria-label="Mois suivant" @onclick="() => ChangeMonth(1)">›</button>
+            </div>
+            <div class="calendar-days" @onkeydown="MoveActiveDay">
+                @foreach (var name in DayNames)
+                {
+                    <span class="calendar-day-name">@name</span>
+                }
+                @for (var blank = 0; blank < LeadingBlankCount; blank++)
+                {
+                    <span></span>
+                }
+                @for (var number = 1; number <= DateTime.DaysInMonth(_activeDay.Year, _activeDay.Month); number++)
+                {
+                    var day = new DateOnly(_activeDay.Year, _activeDay.Month, number);
+                    <button type="button" @key="day" class="calendar-day @GetDayClass(day)" tabindex="@(day == _activeDay ? 0 : -1)"
+                            aria-label="@day.ToString("D", French)" aria-pressed="@(IsInPeriod(day) ? "true" : "false")"
+                            @ref="_dayButtons[day]" @onclick="() => ChooseDayAsync(day)">@day.Day</button>
+                }
+            </div>
+            <div class="calendar-shortcuts">
+                <button type="button" @onclick="() => ApplyAsync(Today, Today)">Aujourd'hui</button>
+                <button type="button" @onclick="() => ApplyAsync(Today.AddDays(-6), Today)">7 derniers jours</button>
+                <button type="button" @onclick="() => ApplyAsync(new DateOnly(Today.Year, Today.Month, 1), Today)">Ce mois-ci</button>
+                <button type="button" @onclick="() => ApplyAsync(null, null)">Effacer</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static readonly string[] DayNames = ["L", "M", "M", "J", "V", "S", "D"];
+
+    private readonly Dictionary<DateOnly, ElementReference> _dayButtons = [];
+    private ElementReference _button;
+    private bool _isOpen;
+    private bool _isDayFocusRequested;
+
+    /// <summary>Jour atteint au clavier ; il donne aussi le mois affiché.</summary>
+    private DateOnly _activeDay;
+
+    [Parameter] public DateOnly? From { get; set; }
+    [Parameter] public DateOnly? To { get; set; }
+    [Parameter] public EventCallback<(DateOnly? From, DateOnly? To)> PeriodChanged { get; set; }
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    private string ButtonText => (From, To) switch
+    {
+        ({ } from, { } to) => $"{from.ToDayText()} – {to.ToDayText()}",
+        ({ } from, null) => $"Depuis le {from.ToDayText()}",
+        (null, { } to) => $"Jusqu'au {to.ToDayText()}",
+        _ => "Période d'exécution",
+    };
+
+    /// <summary>Cases vides avant le 1er du mois, la semaine commençant le lundi.</summary>
+    private int LeadingBlankCount => ((int)new DateOnly(_activeDay.Year, _activeDay.Month, 1).DayOfWeek + 6) % 7;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_isDayFocusRequested && _isOpen)
+        {
+            _isDayFocusRequested = false;
+            await _dayButtons[_activeDay].FocusAsync();
+        }
+    }
+
+    private void Toggle()
+    {
+        _isOpen = !_isOpen;
+        _activeDay = From ?? To ?? Today;
+        _isDayFocusRequested = _isOpen;
+    }
+
+    private void Close() => _isOpen = false;
+
+    private async Task CloseOnEscapeAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && _isOpen)
+        {
+            Close();
+            await _button.FocusAsync();
+        }
+    }
+
+    private void ChangeMonth(int step) => _activeDay = _activeDay.AddMonths(step);
+
+    private void MoveActiveDay(KeyboardEventArgs args)
+    {
+        var step = args.Key switch
+        {
+            "ArrowLeft" => -1,
+            "ArrowRight" => 1,
+            "ArrowUp" => -7,
+            "ArrowDown" => 7,
+            _ => 0,
+        };
+        if (step != 0)
+        {
+            _activeDay = _activeDay.AddDays(step);
+            _isDayFocusRequested = true;
+        }
+    }
+
+    private async Task ChooseDayAsync(DateOnly day)
+    {
+        _activeDay = day;
+        if (From is { } first && To is null)
+        {
+            await ApplyAsync(day < first ? day : first, day < first ? first : day);
+        }
+        else
+        {
+            await PeriodChanged.InvokeAsync((day, null));
+        }
+    }
+
+    private async Task ApplyAsync(DateOnly? from, DateOnly? to)
+    {
+        Close();
+        await PeriodChanged.InvokeAsync((from, to));
+        await _button.FocusAsync();
+    }
+
+    private bool IsInPeriod(DateOnly day) =>
+        day == From || day == To || (From is { } from && To is { } to && day > from && day < to);
+
+    private string GetDayClass(DateOnly day) => string.Join(' ',
+        IsInPeriod(day) ? "chosen" : "",
+        day == From || day == To ? "period-end" : "",
+        day == Today ? "today" : "");
+}

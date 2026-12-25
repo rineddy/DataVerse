@@ -1,0 +1,62 @@
+<div class="detail">
+    <h2>Détail du Job</h2>
+    @if (Job is null)
+    {
+        <p>Ce job n'existe pas.</p>
+    }
+    else
+    {
+        <div class="detail-columns">
+            <dl class="detail-fields">
+                <dt>Id</dt>
+                <dd>@Job.Id</dd>
+                <dt>Nom</dt>
+                <dd>@Job.Name</dd>
+                <dt>Actif</dt>
+                <dd>@(Job.IsEnabled ? "Oui" : "Non")</dd>
+                <hr />
+                <dt>Exécuté le</dt>
+                <dd>@ValueWithIcon((Job.LastRunDate?.ToDateText(), IconShapes.Jobs))</dd>
+                <dt>Durée</dt>
+                <dd>@ValueWithIcon((Job.LastRunDuration?.ToTimeSpanText(), IconShapes.Chrono))</dd>
+                <dt>Statut</dt>
+                <dd><JobStatusBadge Status="Job.LastStatus" /></dd>
+                <hr />
+                <dt>Planifié</dt>
+                <dd>@ValueWithIcon((Job.NextRunDate?.ToDateText(), IconShapes.Calendar))</dd>
+            </dl>
+            <dl class="detail-text">
+                <dt>Description</dt>
+                <dd>
+                    @if (string.IsNullOrEmpty(Job.Description))
+                    {
+                        <MissingValue />
+                    }
+                    else
+                    {
+                        @Job.Description
+                    }
+                </dd>
+            </dl>
+        </div>
+    }
+    <a class="detail-close" href="@CloseAddress">Fermer</a>
+</div>
+
+@code {
+    private static readonly RenderFragment<(string? Text, string Shape)> ValueWithIcon = value =>
+        @<text>
+            @if (value.Text is null)
+            {
+                <MissingValue />
+            }
+            else
+            {
+                <span class="with-icon"><span class="muted"><IconOnly Shape="@value.Shape" /></span>@value.Text</span>
+            }
+        </text>;
+
+    /// <summary><c>null</c> si l'adresse désigne un job inexistant.</summary>
+    [Parameter, EditorRequired] public JobItem? Job { get; set; }
+    [Parameter, EditorRequired] public required string CloseAddress { get; set; }
+}

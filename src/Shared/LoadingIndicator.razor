@@ -1,0 +1,5 @@
+@* Chargement d'une liste. Le CSS retarde son apparition pour éviter un clignotement.
+   Invisible dans le prérendu : sinon, il disparaîtrait un instant quand la page devient interactive. *@
+<div class="loading @(RendererInfo.IsInteractive ? null : "prerendered")" role="status" aria-label="Chargement">
+    <IconOnly Shape="@IconShapes.Spinner" />
+</div>

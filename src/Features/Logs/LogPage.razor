@@ -1,0 +1,69 @@
+@page "/logs"
+@page "/logs/{Code:int}"
+@inject LogStore Store
+
+<PageTitle>Logs applicatifs - DataVerse</PageTitle>
+
+<h1><IconOnly Shape="@IconShapes.Logs" />Logs applicatifs</h1>
+<p>Données fictives, en attendant la vraie source.</p>
+
+@if (_isLoading)
+{
+    <LoadingIndicator />
+}
+else if (_logs.Count == 0)
+{
+    <p>Aucun log.</p>
+}
+else
+{
+    <SelectableList CssClass="log-list" RowIds="_rowIds" SelectedId="@Code?.ToString(CultureInfo.InvariantCulture)" AddressOf="@(id => $"/logs/{id}")">
+        @foreach (var section in _logs.GroupBy(log => DateOnly.FromDateTime(log.DateTraitement)))
+        {
+            <section class="list-section" @key="section.Key">
+                <h2 class="list-section-title"><span>@section.Key.ToDayText()</span></h2>
+                @foreach (var log in section)
+                {
+                    <SelectableRow @key="log.CodeExecution" Id="@log.CodeExecution.ToString(CultureInfo.InvariantCulture)">
+                        <span class="log-time">@log.DateTraitement.ToTimeText()</span>
+                        <span class="with-icon">
+                            <LogStatusBadge Status="log.Statut" IsIconOnly="true" />
+                            <span class="ellipsis">@log.NomComposant</span>
+                        </span>
+                        <span class="ellipsis">@log.NomApplication</span>
+                    </SelectableRow>
+                }
+            </section>
+        }
+    </SelectableList>
+}
+
+<SectionContent SectionName="detail">
+    @if (Code is null)
+    {
+        <p>Sélectionnez une entrée.</p>
+    }
+    else if (!_isLoading)
+    {
+        <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" />
+    }
+</SectionContent>
+
+@code {
+    private IReadOnlyList<LogItem> _logs = [];
+    private IReadOnlyList<string> _rowIds = [];
+    private bool _isLoading = true;
+
+    [Parameter] public int? Code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Le prérendu n'attend pas les données : il affiche tout de suite la page en chargement.
+        if (RendererInfo.IsInteractive)
+        {
+            _logs = await Store.GetAllAsync();
+            _rowIds = [.. _logs.Select(log => log.CodeExecution.ToString(CultureInfo.InvariantCulture))];
+            _isLoading = false;
+        }
+    }
+}

@@ -1,0 +1,11 @@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <SideBar />
+    <main class="main-panel">@Body</main>
+    <aside class="detail-panel" aria-label="Détail"><SectionOutlet SectionName="detail" /></aside>
+</div>
+
+<div id="blazor-error-ui" role="alert">
+    Une erreur est survenue. <a href="." class="reload">Recharger la page</a>
+</div>

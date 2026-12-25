@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <div id="reconnection" role="status" hidden>Connexion perdue. Reconnexion en cours…</div>
+
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script>
+        // Réessaie sans fin. Si le serveur a redémarré, il refuse l'ancienne session : la page est rechargée.
+        (() => {
+            const message = document.getElementById('reconnection');
+            let isDown = false;
+
+            async function retry() {
+                while (isDown) {
+                    try {
+                        if (await Blazor.reconnect() === false) {
+                            location.reload();
+                            return;
+                        }
+                    } catch { /* serveur injoignable */ }
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            Blazor.start({
+                circuit: {
+                    reconnectionHandler: {
+                        onConnectionDown: () => { if (!isDown) { isDown = true; message.hidden = false; retry(); } },
+                        onConnectionUp: () => { isDown = false; message.hidden = true; }
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

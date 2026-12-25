@@ -1,0 +1,68 @@
+@* Liste défilante. Haut et Bas sélectionnent la ligne voisine.
+   Le focus est sur ce cadre et non dans la zone qui défile : ainsi, les flèches ne la font pas défiler. *@
+@inject NavigationManager Navigation
+
+<div class="selectable-list" tabindex="-1" @ref="_frame" @onclick="FocusAsync" @onkeydown="MoveSelection">
+    <div class="selectable-list-content @CssClass">
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
+    </div>
+</div>
+
+@code {
+    private ElementReference _frame;
+    private string? _previousId;
+    private bool _isFocusRequested;
+
+    /// <summary>Identifiants des lignes affichées, dans l'ordre.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<string> RowIds { get; set; }
+
+    /// <summary>Donne l'adresse du détail d'une ligne.</summary>
+    [Parameter, EditorRequired] public required Func<string, string> AddressOf { get; set; }
+
+    [Parameter] public string? SelectedId { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Seul un changement de sélection prend le focus, pas une ligne qui réapparaît pendant le filtrage.
+        if (SelectedId != _previousId)
+        {
+            _previousId = SelectedId;
+            _isFocusRequested = SelectedId is not null && RowIds.Contains(SelectedId);
+        }
+    }
+
+    /// <summary>Montre la ligne tout juste sélectionnée, puis rend le focus à la liste.</summary>
+    internal async Task ShowSelectedRowAsync(ElementReference row)
+    {
+        if (!_isFocusRequested)
+        {
+            return;
+        }
+
+        _isFocusRequested = false;
+        await row.FocusAsync();
+        await FocusAsync();
+    }
+
+    private async Task FocusAsync() => await _frame.FocusAsync(preventScroll: true);
+
+    private void MoveSelection(KeyboardEventArgs args)
+    {
+        var step = args.Key switch { "ArrowUp" => -1, "ArrowDown" => 1, _ => 0 };
+        if (step == 0 || SelectedId is null || args.CtrlKey || args.AltKey || args.ShiftKey || args.MetaKey)
+        {
+            return;
+        }
+
+        var index = RowIds.ToList().IndexOf(SelectedId);
+        var target = index + step;
+        if (index >= 0 && target >= 0 && target < RowIds.Count)
+        {
+            Navigation.NavigateTo(AddressOf(RowIds[target]), replace: true);
+        }
+    }
+}

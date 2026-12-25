@@ -1,0 +1,43 @@
+<fieldset class="job-filter" aria-label="Filtre des jobs" disabled="@IsDisabled">
+    <button type="button" class="reload-button" @onclick="ReloadRequested">Recharger</button>
+    <div class="filter-criteria">
+        <input class="filter-name" type="text" placeholder="Nom du job" aria-label="Nom du job" autocomplete="off" spellcheck="false"
+               @bind:get="Criteria.Name" @bind:set="ChangeNameAsync" @bind:event="oninput" />
+
+        <div class="filter-statuses" role="group" aria-label="Statut">
+            @foreach (var status in JobCriteria.AllStatuses)
+            {
+                var label = status?.ToLabel() ?? "Sans statut";
+                var isChosen = Criteria.Statuses.Contains(status);
+                <button type="button" class="filter-status @status?.ToColorClass() @(isChosen ? "chosen" : null)"
+                        title="@label" aria-label="@label" aria-pressed="@(isChosen ? "true" : "false")"
+                        @onclick="() => CriteriaChanged.InvokeAsync(Criteria.ToggleStatus(status))">
+                    @if (status is { } value)
+                    {
+                        <IconOnly Shape="@value.ToShape()" IsStatic="true" />
+                    }
+                    else
+                    {
+                        <MissingValue />
+                    }
+                </button>
+            }
+        </div>
+
+        <JobPeriodPicker From="Criteria.From" To="Criteria.To"
+                         PeriodChanged="period => CriteriaChanged.InvokeAsync(Criteria with { From = period.From, To = period.To })" />
+    </div>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public required JobCriteria Criteria { get; set; }
+    [Parameter] public EventCallback<JobCriteria> CriteriaChanged { get; set; }
+
+    [Parameter] public EventCallback ReloadRequested { get; set; }
+
+    /// <summary>Désactive tout le filtre, pendant le chargement.</summary>
+    [Parameter] public bool IsDisabled { get; set; }
+
+    private Task ChangeNameAsync(string? name) =>
+        CriteriaChanged.InvokeAsync(Criteria with { Name = name ?? "" });
+}

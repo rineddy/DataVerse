@@ -1,0 +1,35 @@
+<div class="detail">
+    <h2>Détail du Log</h2>
+    @if (Log is null)
+    {
+        <p>Cette entrée n'existe pas.</p>
+    }
+    else
+    {
+        <div class="detail-columns">
+            <dl class="detail-fields">
+                <dt>Code</dt>
+                <dd>@Log.CodeExecution</dd>
+                <dt>Application</dt>
+                <dd>@Log.NomApplication</dd>
+                <dt>Composant</dt>
+                <dd>@Log.NomComposant</dd>
+                <hr />
+                <dt>Date</dt>
+                <dd>@Log.DateTraitement.ToDateText()</dd>
+                <dt>Statut</dt>
+                <dd><LogStatusBadge Status="Log.Statut" /></dd>
+            </dl>
+            <dl class="detail-text">
+                <dt>Commentaire</dt>
+                <dd>@Log.Commentaire</dd>
+            </dl>
+        </div>
+    }
+    <a class="detail-close" href="/logs">Fermer</a>
+</div>
+
+@code {
+    /// <summary><c>null</c> si l'adresse désigne une entrée inexistante.</summary>
+    [Parameter, EditorRequired] public LogItem? Log { get; set; }
+}

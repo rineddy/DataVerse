@@ -1,0 +1,50 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "dotnet.defaultSolution": "DataVerse.slnx",
+    "files.exclude": { "**/bin": true, "**/obj": true }
+  },
+  "extensions": { "recommendations": ["ms-dotnettools.csdevkit"] },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Compiler",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["build", "src"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": "$msCompile",
+        "group": { "kind": "build", "isDefault": true }
+      },
+      {
+        "label": "Développer",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["watch", "--project", "src", "--non-interactive"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "Publier",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["publish", "src", "-c", "Release", "-o", "publish"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": "$msCompile"
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "DataVerse",
+        "type": "dotnet",
+        "request": "launch",
+        "projectPath": "${workspaceFolder}/src/DataVerse.csproj"
+      }
+    ]
+  }
+}

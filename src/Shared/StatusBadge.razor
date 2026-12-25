@@ -1,0 +1,22 @@
+@* Statut avec icône et couleur. Sans statut : un tiret. *@
+@if (Label is null || Shape is null)
+{
+    <MissingValue />
+}
+else if (IsIconOnly)
+{
+    <span class="status-badge @ColorClass" title="@Label" role="img" aria-label="@Label"><IconOnly Shape="@Shape" /></span>
+}
+else
+{
+    <span class="status-badge @ColorClass"><IconOnly Shape="@Shape" />@Label</span>
+}
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Shape { get; set; }
+    [Parameter] public string? ColorClass { get; set; }
+
+    /// <summary>N'affiche que l'icône ; le libellé apparaît au survol.</summary>
+    [Parameter] public bool IsIconOnly { get; set; }
+}

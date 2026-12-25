@@ -1,0 +1,103 @@
+# DataVerse
+
+Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un seul exe.
+
+## Spécification
+
+`SPEC.md` est la spécification : il dit ce que l'application doit faire. Ce fichier dit comment elle est construite.
+
+- Lire `SPEC.md` avant toute évolution fonctionnelle.
+- Quand le comportement attendu change, mettre à jour `SPEC.md` d'abord, puis le code.
+- Si le code et la spécification se contredisent, le signaler à l'utilisateur au lieu de choisir.
+- Ne pas trancher seul un point *(provisoire)* ou listé dans « À décider » : poser la question.
+
+## Commandes
+
+Prérequis : SDK .NET 10. Le code est dans `src/` ; les commandes se lancent depuis la racine du dépôt.
+
+- Compiler : `dotnet build src`
+- Développer : `dotnet watch --project src --non-interactive` (rechargement à chaud sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`). Le laisser tourner au lieu de publier et relancer à chaque changement.
+- Lancer sans rechargement : `dotnet run --project src`
+- Publier : `dotnet publish src -c Release -o publish` (fermer d'abord l'application si elle tourne depuis `publish`)
+
+Il n'y a pas de tests automatisés.
+
+## Contraintes techniques
+
+- Le projet doit pouvoir s'ouvrir avec VS Code (`DataVerse.code-workspace`) et Visual Studio (`DataVerse.slnx`). Ces deux fichiers restent à la racine du dépôt.
+- La publication doit produire **uniquement** `publish\DataVerse.exe`.
+- L'interface s'écrit en C# avec Blazor : pas de React ni de JavaScript maison. Seule exception : la configuration de la reconnexion dans `App.razor`.
+
+## Architecture : vertical slices
+
+Les chemins ci-dessous sont relatifs à `src/`.
+
+- Une fonctionnalité = un dossier `Features/Xxx/` : page, modèle, stockage et `<Modèle>ServiceInstaller.cs` avec `AddXxx()`, appelé dans `Program.cs`.
+- Une fonctionnalité n'utilise jamais directement le code d'une autre, et `Shared` ne dépend d'aucune fonctionnalité. Seule exception : les liens du menu, écrits dans `SideBar.razor`.
+- Chaque fonctionnalité crée et utilise ses propres tables.
+- Ne mettre dans `Shared/` que ce qui sert à plusieurs fonctionnalités ou au démarrage. Préférer un peu de duplication à une mauvaise dépendance.
+- Pas de MediatR ni d'un fichier par opération.
+
+| Chemin | Rôle |
+|---|---|
+| `Program.cs` | Configuration, démarrage, liste des fonctionnalités |
+| `Features/Jobs/`, `Features/Logs/` | Les vues Jobs et Logs |
+| `Shared/App.razor`, `Shared/Routes.razor` | Squelette HTML et choix de la page |
+| `Shared/MainLayout.razor`, `Shared/SideBar.razor` | Les 3 colonnes et le menu |
+| `Shared/SelectableList.razor`, `Shared/SelectableRow.razor` | Liste défilante et ses lignes, avec sélection au clavier |
+| `Shared/StatusBadge.razor` | Statut avec icône et couleur |
+| `Shared/MissingValue.razor`, `Shared/DateFormats.cs` | Tiret d'un champ absent, formats de date |
+| `Shared/LoadingIndicator.razor` | Spinner affiché pendant la lecture d'une liste |
+| `Shared/NotFoundPage.razor` | Page des adresses inconnues |
+| `Shared/IconShapes.cs`, `Shared/IconOnly.razor` | Tracés des icônes, copiés de « Icônes SVG » dans `SPEC.md`, et leur affichage |
+| `Shared/Database.cs` | Accès à `dataverse.db` (SQLite), réservé à l'état de l'application, comme les historiques. Pas encore utilisé. Les jobs et les logs viennent de SQL Server |
+| `Shared/AppExtensions.cs` | Adresses affichées, ouverture du navigateur |
+| `wwwroot/app.css` | Styles |
+
+`JobSamples` et `LogSamples` contiennent les jeux de données fictifs de `SPEC.md`. `JobStore` et `LogStore` les lisent, en attendant la vraie source.
+
+### Ajouter une fonctionnalité
+
+1. La décrire dans `SPEC.md`.
+2. Créer son dossier dans `Features/`, sur le modèle de `Features/Jobs/`.
+3. Appeler sa méthode `AddXxx()` dans `Program.cs`.
+4. Ajouter son lien dans `Shared/SideBar.razor`.
+
+### Pages
+
+- Une page s'affiche dans le MainPanel et remplit le DetailPanel avec `<SectionContent SectionName="detail">`.
+- L'élément sélectionné vient de l'adresse (`@page "/jobs/{Id:guid}"`), pas d'une variable du composant.
+
+## Règles de nommage
+
+Le code est en anglais ; les textes affichés, les commentaires et la documentation sont en français.
+
+| Élément | Règle | Exemple |
+|---|---|---|
+| Dossier d'une fonctionnalité | PascalCase, au pluriel si elle gère une liste | `Features/Jobs/` |
+| Espace de noms | Suit le dossier | `DataVerse.Features.Jobs` |
+| Page | `<Modèle>Page.razor` | `JobPage.razor` |
+| Déclaration des services | `<Modèle>ServiceInstaller.cs`, méthode `Add<Fonctionnalité>()` | `JobServiceInstaller.cs`, `AddJobs()` |
+| Modèle | `<Modèle>Item` | `JobItem`, `LogItem` |
+| Accès aux données | `<Modèle>Store`, sans `Item` | `JobStore`, `LogStore` |
+| Adresse | kebab-case, en anglais | `/jobs`, `/scheduled-tasks` |
+| Type, méthode, propriété, constante | PascalCase | `GetAll`, `DefaultUrl` |
+| Paramètre, variable locale | camelCase | `job` |
+| Champ privé | `_camelCase` | `_jobs` |
+| Interface | Préfixe `I` | `IJobSource` |
+| Méthode asynchrone | Suffixe `Async` | `LoadAsync` |
+| Énumération | Singulier, valeurs en PascalCase | `JobStatus.Running` |
+| Booléen | Se lit comme une affirmation | `IsRunning`, `HasErrors` |
+| Classe CSS | kebab-case | `detail-panel` |
+| Table SQLite | PascalCase, au pluriel ; colonnes en PascalCase | `Jobs`, `StartedAt` |
+
+- Un fichier par type, au nom du type. Exception : une petite énumération peut rester avec le modèle qui l'utilise.
+- Pas d'abréviations, sauf les usuelles (`Id`, `Url`).
+- Éviter `Shared`, `Common`, `Helper` ou `Manager` dans un nom de type ou de fonctionnalité : dire ce que fait le code.
+
+## Pièges
+
+- **Exe unique :** les cibles `EmbedWebFiles` et `RemoveLooseWebFiles` de `DataVerse.csproj` embarquent `wwwroot` et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (`_ComputeFilesToBundle`, `_PublishStaticWebAssetsTargetPath`). Après une modification du `.csproj` ou un changement de SDK, tester l'exe copié **seul** dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.
+- **Chemins :** `AppContext.BaseDirectory` est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via `Environment.ProcessPath`.
+- **Base de données :** il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.
+- **Synchronisation :** pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser `InvokeAsync` et se désabonner dans `Dispose`.
