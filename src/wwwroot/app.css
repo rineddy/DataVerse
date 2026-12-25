@@ -7,6 +7,8 @@
     --surface: #1b1d20;
     --hover: #3a3d42;
     --selected: #22344d;
+    --action: #1f5fbf;
+    --action-hover: #2a6fd6;
     --text: #ffffff;
     --muted-text: #a0a6b0;
     --accent: #8ab8ff;
@@ -87,18 +89,22 @@ h1 .icon { width: 1em; height: 1em; }
 .job-time, .log-time { text-align: right; }
 .job-duration, .job-name { white-space: nowrap; }
 
-/* Filtre des jobs */
-.job-filter { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
-.job-filter:disabled { opacity: 0.5; }
-.job-filter:disabled * { cursor: default; }
-.filter-name, .filter-status, .period-button, .reload-button { height: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
-.reload-button { padding: 0 12px; }
+/* Filtres des jobs et des logs */
+.filter { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
+.filter:disabled { opacity: 0.5; }
+.filter:disabled * { cursor: default; }
+.filter-name, .filter-status, .period-button { height: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.sync-button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: var(--action); border: 0; border-radius: 6px; white-space: nowrap; }
+.sync-button:hover:enabled { background: var(--action-hover); }
+/* Même largeur avec le tiret qu'avec l'heure */
+.sync-time { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
 .filter-criteria { display: flex; flex-wrap: wrap; gap: 8px 12px; padding-left: 12px; border-left: 1px solid var(--border); }
 .filter-name { flex: 1 1 120px; min-width: 0; max-width: 220px; padding: 0 10px; }
+.log-filter .filter-name { flex-basis: 180px; }
 .filter-name::placeholder { color: var(--muted-text); opacity: 1; }
 .filter-statuses { display: flex; gap: 4px; }
 .filter-status { display: grid; place-items: center; width: 36px; padding: 0; }
-.filter-status:hover, .period-button:hover, .reload-button:hover { background: var(--hover); }
+.filter-status:hover, .period-button:hover { background: var(--hover); }
 .filter-status.chosen { background: var(--selected); border-color: var(--accent); }
 .period-picker { position: relative; }
 .period-button { display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap; }

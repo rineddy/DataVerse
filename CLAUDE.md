@@ -47,6 +47,8 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/SelectableList.razor`, `Shared/SelectableRow.razor` | Liste défilante et ses lignes, avec sélection au clavier |
 | `Shared/StatusBadge.razor` | Statut avec icône et couleur |
 | `Shared/MissingValue.razor`, `Shared/DateFormats.cs` | Tiret d'un champ absent, formats de date |
+| `Shared/SyncButton.razor` | Bouton Synchro, avec l'heure de la dernière lecture |
+| `Shared/PeriodPicker.razor` | Bouton de période et son calendrier, pour les filtres |
 | `Shared/LoadingIndicator.razor` | Spinner affiché pendant la lecture d'une liste |
 | `Shared/NotFoundPage.razor` | Page des adresses inconnues |
 | `Shared/IconShapes.cs`, `Shared/IconOnly.razor` | Tracés des icônes, copiés de « Icônes SVG » dans `SPEC.md`, et leur affichage |

@@ -73,7 +73,9 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ### Jobs SSIS
 
 - **Titre :** « Jobs SSIS », précédé de l'icône `Jobs`, dans la couleur et à la taille du titre.
-- **Recharger :** un bouton « Recharger », à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). Les critères et le job sélectionné sont conservés. Il est désactivé pendant un chargement.
+- **Synchro :** un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). Les critères et le job sélectionné sont conservés. Il est désactivé pendant un chargement.
+  - **Texte :** l'heure de la dernière synchro, l'icône `Sync`, puis « Synchro » : `14:32 ⟳ Synchro`.
+  - **Heure :** au format `Horaire`, celle de la fin de la dernière lecture des jobs dans cet onglet, à l'ouverture de la vue ou par ce bouton. Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
   - **Nom :** le nom contient le texte saisi dans le champ « Nom du job », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec la même icône ou le même tiret que dans la liste et le libellé au survol. `Spinner` n'y tourne pas. Un clic, Entrée ou Espace active ou désactive le bouton. Plusieurs choix possibles : le job a l'un des statuts choisis.
@@ -94,8 +96,8 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ```text
 ┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
 │ DataVerse          │ Jobs SSIS                                              │ Sélectionnez un job.       │
-│                    │ [Recharger] │ [Nom du job] [◌][✓][✗][◌][□][-]          │                            │
-│                    │             │ [Période d'exécution]                    │                            │
+│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │                            │
+│                    │                   │ [Période d'exécution]              │                            │
 │ [Jobs SSIS]        │   2026-12-23                                           │                            │
 │  Logs applicatifs  │        08:30  2min 10s  ◌ Mise à jour des tarifs 12-24 │                            │
 │                    │   2026-12-22                                           │                            │
@@ -108,10 +110,12 @@ Le titre reste celui de la vue quand un détail est ouvert.
 
 #### Calendrier de la période
 
-- **Bouton :** l'icône `Calendar`, puis la période au format `Période`, ou « Période d'exécution » sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».
+Il est identique dans les filtres des jobs et des logs, sauf le libellé sans période : « Période d'exécution » ou « Période du log ».
+
+- **Bouton :** l'icône `Calendar`, puis la période au format `Période`, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».
 - **Ouverture :** sous le bouton, par-dessus la page, sur le mois du premier jour de la période, ou à défaut du dernier. Sans période : le mois en cours.
 - **Contenu :** un seul mois, semaines du lundi au dimanche, avec `‹` et `›` pour changer de mois. Le jour actuel est encadré.
-- **Choix :** le premier clic choisit le premier jour, et la liste montre aussitôt les jobs depuis ce jour. Le second clic choisit le dernier jour et ferme le calendrier. Si le second jour est avant le premier, ils sont échangés ; deux clics sur le même jour ne gardent que lui. Quand la période est complète, un nouveau clic en commence une autre.
+- **Choix :** le premier clic choisit le premier jour, et la liste montre aussitôt les éléments depuis ce jour. Le second clic choisit le dernier jour et ferme le calendrier. Si le second jour est avant le premier, ils sont échangés ; deux clics sur le même jour ne gardent que lui. Quand la période est complète, un nouveau clic en commence une autre.
 - **Raccourcis :** « Aujourd'hui », « 7 derniers jours » (aujourd'hui compris), « Ce mois-ci » (du 1er à aujourd'hui) et « Effacer ». Chacun s'applique et ferme le calendrier.
 - **Clavier :** les flèches passent d'un jour ou d'une semaine à l'autre, y compris d'un mois à l'autre. Entrée ou Espace choisit le jour.
 - **Fermeture :** Échap ou un clic à côté ferme le calendrier et garde les choix déjà faits.
@@ -165,6 +169,14 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ### Logs applicatifs
 
 - **Titre :** « Logs applicatifs », précédé de l'icône `Logs`, dans la couleur et à la taille du titre.
+- **Synchro :** le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière lecture des logs.
+- **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
+  - **Nom ou commentaire :** le composant, l'application ou le commentaire contient le texte saisi dans le champ « Nom ou commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
+  - **Statut :** un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.
+  - **Période du log :** un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Date. Voir « Calendrier de la période ».
+  - **Adresse :** les critères y sont écrits (`/logs?text=montant&status=error&status=warning&from=2026-12-21&to=2026-12-22`, et `status=none` sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.
+  - **Aucun résultat :** « Aucun log ne correspond aux critères. »
+  - **Log sélectionné masqué par un critère :** son détail reste ouvert.
 - **Colonnes** *(provisoire)* : Date, Composant, Application. Le tableau n'a pas de ligne d'en-tête.
 - **Sections :** les logs d'un même jour sont précédés d'une ligne avec la date, au format `Jour`.
 - **Date :** au format `Horaire`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.
@@ -176,7 +188,8 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ```text
 ┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
 │ DataVerse          │ Logs applicatifs                                       │ Sélectionnez une entrée.   │
-│                    │                                                        │                            │
+│                    │ [14:32 ⟳ Synchro] │ [Nom ou commentaire] [✓][▲][✗][-]  │                            │
+│                    │                   │ [Période du log]                   │                            │
 │  Jobs SSIS         │   2026-12-22                                           │                            │
 │ [Logs applicatifs] │        20:30  ✗ ImportFactures.dtsx       Finance      │                            │
 │                    │        17:32  ✓ SuiviLivraisons.dtsx      Logistique   │                            │
@@ -217,7 +230,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 ### Règles communes
 
 - **Dates :** voir « Formatage des dates ». La maquette de la liste des jobs abrège Planifié.
-- **Icônes :** les maquettes les remplacent par des caractères (`✓`, `✗`, `▲`, `□`, `-`, et `◌` pour le spinner), et n'affichent ni `Chrono`, ni `Calendar`, ni celles de la SideBar.
+- **Icônes :** les maquettes les remplacent par des caractères (`✓`, `✗`, `▲`, `□`, `-`, `◌` pour le spinner et `⟳` pour `Sync`), et n'affichent ni `Chrono`, ni `Calendar`, ni celles de la SideBar.
 - **Champ absent :** affiché `-`, en texte simple, centré sur la largeur d'une icône (16 px), sauf la Durée dans la liste des jobs, laissée vide.
 - **Fermer :** ferme le détail et revient à la liste, sans sélection. Les critères de filtrage restent.
 
@@ -229,7 +242,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 | Chargement | L'icône `Spinner` dans le MainPanel, à la place de la liste, après 0,3 s pour éviter un clignotement |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
-Pendant le chargement, le titre et le filtre des jobs sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel reste vide jusqu'à la fin du chargement.
+Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel reste vide jusqu'à la fin du chargement.
 
 ## Présentation
 
@@ -239,14 +252,16 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 
 | Rôle | Nom | Code | Usages |
 |---|---|---|---|
-| **Traits** | `Border` | `#3a3d42` | Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, bordure de Recharger et barre qui le suit |
+| **Traits** | `Border` | `#3a3d42` | Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, barre qui suit le bouton Synchro |
 | | `Focus` | `#8ab8ff` | Contour de la ligne sélectionnée au clavier, du champ, du bouton ou du jour actif du filtre |
 | **Fonds** | `Background` | `#121212` | MainPanel et DetailPanel |
-| | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre, fond de Recharger |
-| | `Hover` | `#3a3d42` | Lien de la SideBar survolé, bouton ou jour du filtre survolé, Recharger survolé |
+| | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre |
+| | `Hover` | `#3a3d42` | Lien de la SideBar survolé, bouton ou jour du filtre survolé |
+| | `Action` | `#1f5fbf` | Bouton Synchro |
+| | `ActionHover` | `#2a6fd6` | Bouton Synchro survolé |
 | | `Selected` | `#22344d` | Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre |
 | **Textes** | `Text` | `#ffffff` | Titres et contenu, texte saisi et libellés du filtre |
-| | `MutedText` | `#a0a6b0` | Libellés du détail, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job » et « Période d'exécution » du filtre vide, jours de la semaine et bordure du jour actuel dans le calendrier |
+| | `MutedText` | `#a0a6b0` | Libellés du détail, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job », « Nom ou commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
 | | `Accent` | `#8ab8ff` | Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre |
 | **Statuts** | `Running` | `#8ab8ff` | En cours |
 | | `Success` | `#6fd397` | Succès |
@@ -271,8 +286,9 @@ Le tracé fait foi : il suffit, avec les règles ci-dessous, pour redessiner cha
 | `Canceled` | carré | `M4 4 L12 4 L12 12 L4 12 Z` | Statut Annulé |
 | `Spinner` | trois quarts de cercle, animé | `M8 3 A5 5 0 1 1 3 8` | Statuts En cours et Nouvel essai, chargement d'une liste |
 | `Chrono` | chronomètre | `M6 1 L10 1 M8 4 A5 5 0 1 1 8 14 A5 5 0 1 1 8 4 M8 9 L10 7` | Durée dans la liste des jobs et le Détail du Job |
-| `Calendar` | calendrier | `M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4` | Planifié dans la liste des jobs et le Détail du Job, bouton de période du filtre |
+| `Calendar` | calendrier | `M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4` | Planifié dans la liste des jobs et le Détail du Job, bouton de période des filtres |
 | `Jobs` | triangle de lecture | `M5 3 L12 8 L5 13 Z` | Jobs SSIS dans la SideBar et titre de la liste des jobs, Exécuté le dans le Détail du Job |
+| `Sync` | deux flèches en cercle | `M3 8 A5 5 0 0 1 12 5 M12 2 L12 5 L9 5 M13 8 A5 5 0 0 1 4 11 M4 14 L4 11 L7 11` | Bouton Synchro |
 | `Logs` | lignes de texte | `M3 4 L13 4 M3 8 L13 8 M3 12 L9 12` | Logs applicatifs dans la SideBar et titre de la liste des logs |
 
 ```text
@@ -318,34 +334,34 @@ Spinner            Jobs               Logs
 ```
 
 ```text
-Chrono             Calendar
+Chrono             Calendar           Sync
 
-................   ................
-......#####.....   ................
-................   ......#...#.....
-................   ......#...#.....
-......#####.....   ...###########..
-....###...###...   ...#.........#..
-....#.......#...   ...#.........#..
-...##.....#.##..   ...#.........#..
-...#.....#...#..   ...###########..
-...#....#....#..   ...#.........#..
-...#.........#..   ...#.........#..
-...##.......##..   ...#.........#..
-....#.......#...   ...#.........#..
-....###...###...   ...#.........#..
-......#####.....   ...###########..
-................   ................
+................   ................   ................
+......#####.....   ................   ................
+................   ......#...#.....   ............#...
+................   ......#...#.....   ......#####.#...
+......#####.....   ...###########..   ....###...###...
+....###...###...   ...#.........#..   ....#....####...
+....#.......#...   ...#.........#..   ...##...........
+...##.....#.##..   ...#.........#..   ...#............
+...#.....#...#..   ...###########..   ...#.........#..
+...#....#....#..   ...#.........#..   .............#..
+...#.........#..   ...#.........#..   ............##..
+...##.......##..   ...#.........#..   ....####....#...
+....#.......#...   ...#.........#..   ....###...###...
+....###...###...   ...#.........#..   ....#.#####.....
+......#####.....   ...###########..   ....#...........
+................   ................   ................
 ```
 
 ### Formatage des dates
 
 | Nom | Format | Exemple | Usages |
 |---|---|---|---|
-| `Date` | `yyyy-MM-dd HH:mm` | `2026-12-30 23:50` | Planifié dans la liste des jobs, Exécuté le et Planifié dans le Détail du Job, Date dans le Détail du Log |
+| `Date` | `yyyy-MM-dd HH:mm` | `2026-12-30 23:50` | Planifié dans la liste des jobs, Exécuté le et Planifié dans le Détail du Job, Date dans le Détail du Log, survol du bouton Synchro |
 | `Jour` | `yyyy-MM-dd` | `2026-12-30` | Date de section dans les listes des jobs et des logs |
-| `Horaire` | `HH:mm` | `23:50` | Exécuté le dans la liste des jobs, Date dans la liste des logs |
-| `Période` | `yyyy-MM-dd` | `2026-12-30` | Bouton de période du filtre des jobs |
+| `Horaire` | `HH:mm` | `23:50` | Exécuté le dans la liste des jobs, Date dans la liste des logs, bouton Synchro |
+| `Période` | `yyyy-MM-dd` | `2026-12-30` | Bouton de période des filtres des jobs et des logs |
 
 ### Formatage des durées
 
@@ -481,7 +497,7 @@ Pour l'instant, il n'y a pas de connexion utilisateur et les échanges se font e
 
 - Les vues Jobs SSIS et Logs applicatifs affichent les jeux de données fictifs, signalés à l'écran seulement dans Logs applicatifs.
 - L'affichage « SQL Server inaccessible » du tableau « Cas à prévoir » n'existe pas encore.
-- Le filtrage des logs, la recherche et les historiques n'existent pas encore : rien n'est enregistré dans `dataverse.db`.
+- La recherche et les historiques n'existent pas encore : rien n'est enregistré dans `dataverse.db`.
 
 ## À décider
 
@@ -490,7 +506,7 @@ Pour l'instant, il n'y a pas de connexion utilisateur et les échanges se font e
 3. Peut-on agir sur les jobs (lancer, arrêter, relancer) ou seulement les consulter ?
 4. Qui utilise l'application, et faut-il une connexion utilisateur ?
 5. L'application doit-elle démarrer avec le PC, sans session ouverte (service Windows) ?
-6. Sur quels champs filtrer dans Logs, et rechercher dans Jobs et dans Logs ?
+6. Sur quels champs rechercher dans Jobs et dans Logs ?
 7. Les historiques sont-ils communs à tous ou propres à chaque utilisateur ? Sans connexion (question 4), l'application ne peut distinguer que les navigateurs.
 8. Combien d'entrées garder dans les historiques ?
 9. Combien de logs afficher dans « Logs applicatifs », ou sur quelle période ?

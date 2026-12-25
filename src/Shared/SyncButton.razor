@@ -1,0 +1,23 @@
+@* Bouton qui relit une liste, avec l'heure de la dernière lecture. *@
+<button type="button" class="sync-button" title="@SyncTitle" @onclick="SyncRequested">
+    <span class="sync-time">
+        @if (LastSyncDate is { } date)
+        {
+            @date.ToTimeText()
+        }
+        else
+        {
+            <MissingValue />
+        }
+    </span>
+    <IconOnly Shape="@IconShapes.Sync" />Synchro
+</button>
+
+@code {
+    /// <summary>Fin de la dernière lecture, ou <c>null</c> avant la première.</summary>
+    [Parameter, EditorRequired] public DateTime? LastSyncDate { get; set; }
+
+    [Parameter] public EventCallback SyncRequested { get; set; }
+
+    private string? SyncTitle => LastSyncDate is { } date ? $"Dernière synchro : {date.ToDateText()}" : null;
+}

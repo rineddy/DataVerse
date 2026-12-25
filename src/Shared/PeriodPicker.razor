@@ -8,7 +8,7 @@
     @if (_isOpen)
     {
         <div class="period-backdrop" @onclick="Close"></div>
-        <div class="calendar" role="dialog" aria-label="Période d'exécution">
+        <div class="calendar" role="dialog" aria-label="@Label">
             <div class="calendar-header">
                 <button type="button" aria-label="Mois précédent" @onclick="() => ChangeMonth(-1)">‹</button>
                 <span aria-live="polite">@_activeDay.ToString("MMMM yyyy", French)</span>
@@ -53,6 +53,9 @@
     /// <summary>Jour atteint au clavier ; il donne aussi le mois affiché.</summary>
     private DateOnly _activeDay;
 
+    /// <summary>Nom de la période, affiché tant qu'aucune date n'est choisie.</summary>
+    [Parameter, EditorRequired] public required string Label { get; set; }
+
     [Parameter] public DateOnly? From { get; set; }
     [Parameter] public DateOnly? To { get; set; }
     [Parameter] public EventCallback<(DateOnly? From, DateOnly? To)> PeriodChanged { get; set; }
@@ -64,7 +67,7 @@
         ({ } from, { } to) => $"{from.ToDayText()} – {to.ToDayText()}",
         ({ } from, null) => $"Depuis le {from.ToDayText()}",
         (null, { } to) => $"Jusqu'au {to.ToDayText()}",
-        _ => "Période d'exécution",
+        _ => Label,
     };
 
     /// <summary>Cases vides avant le 1er du mois, la semaine commençant le lundi.</summary>

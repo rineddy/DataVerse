@@ -1,24 +1,34 @@
 @page "/logs"
 @page "/logs/{Code:int}"
+@implements IDisposable
 @inject LogStore Store
+@inject NavigationManager Navigation
 
 <PageTitle>Logs applicatifs - DataVerse</PageTitle>
 
 <h1><IconOnly Shape="@IconShapes.Logs" />Logs applicatifs</h1>
 <p>Données fictives, en attendant la vraie source.</p>
+<LogFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="LoadAsync" LastSyncDate="_lastSyncDate"
+           IsDisabled="_isLoading" />
 
 @if (_isLoading)
 {
     <LoadingIndicator />
 }
-else if (_logs.Count == 0)
-{
-    <p>Aucun log.</p>
-}
 else
 {
-    <SelectableList CssClass="log-list" RowIds="_rowIds" SelectedId="@Code?.ToString(CultureInfo.InvariantCulture)" AddressOf="@(id => $"/logs/{id}")">
-        @foreach (var section in _logs.GroupBy(log => DateOnly.FromDateTime(log.DateTraitement)))
+    @if (_logs.Count == 0)
+    {
+        <p>Aucun log.</p>
+    }
+    else if (_visibleLogs.Count == 0)
+    {
+        <p>Aucun log ne correspond aux critères.</p>
+    }
+
+    @* Toujours présente, même vide : recréée, elle prendrait le focus pendant la saisie du filtre. *@
+    <SelectableList CssClass="log-list" RowIds="_rowIds" SelectedId="@SelectedId" AddressOf="AddressOf">
+        @foreach (var section in _visibleLogs.GroupBy(log => DateOnly.FromDateTime(log.DateTraitement)))
         {
             <section class="list-section" @key="section.Key">
                 <h2 class="list-section-title"><span>@section.Key.ToDayText()</span></h2>
@@ -45,25 +55,83 @@ else
     }
     else if (!_isLoading)
     {
-        <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" />
+        <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
     }
 </SectionContent>
 
 @code {
     private IReadOnlyList<LogItem> _logs = [];
+    private IReadOnlyList<LogItem> _visibleLogs = [];
     private IReadOnlyList<string> _rowIds = [];
+    private LogCriteria _criteria = new();
+    private DateTime? _lastSyncDate;
     private bool _isLoading = true;
+
+    /// <summary>Adresses demandées par le filtre et pas encore confirmées par le navigateur.</summary>
+    private readonly List<string> _pendingAddresses = [];
 
     [Parameter] public int? Code { get; set; }
 
+    private string? SelectedId => Code?.ToString(CultureInfo.InvariantCulture);
+
     protected override async Task OnInitializedAsync()
     {
+        ApplyCriteria(LogCriteria.FromAddress(Navigation.Uri));
+        Navigation.LocationChanged += OnLocationChanged;
+
         // Le prérendu n'attend pas les données : il affiche tout de suite la page en chargement.
         if (RendererInfo.IsInteractive)
         {
-            _logs = await Store.GetAllAsync();
-            _rowIds = [.. _logs.Select(log => log.CodeExecution.ToString(CultureInfo.InvariantCulture))];
-            _isLoading = false;
+            await LoadAsync();
+        }
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _logs = await Store.GetAllAsync();
+        _lastSyncDate = DateTime.Now;
+        ApplyCriteria(_criteria);
+        _isLoading = false;
+    }
+
+    private string AddressOf(string? id) => (id is null ? "/logs" : $"/logs/{id}") + _criteria.ToQuery();
+
+    private void ApplyCriteria(LogCriteria criteria)
+    {
+        _criteria = criteria;
+        _visibleLogs = [.. _logs.Where(criteria.IsMatch)];
+        _rowIds = [.. _visibleLogs.Select(log => log.CodeExecution.ToString(CultureInfo.InvariantCulture))];
+    }
+
+    private void ChangeCriteria(LogCriteria criteria)
+    {
+        ApplyCriteria(criteria);
+        var address = Navigation.ToAbsoluteUri(AddressOf(SelectedId)).AbsoluteUri;
+        if (address != (_pendingAddresses.LastOrDefault() ?? Navigation.Uri))
+        {
+            _pendingAddresses.Add(address);
+            Navigation.NavigateTo(address, replace: true);
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        // Pendant une saisie rapide, une adresse confirmée en retard ne doit pas effacer la suite du texte.
+        var index = _pendingAddresses.IndexOf(args.Location);
+        if (index >= 0)
+        {
+            _pendingAddresses.RemoveRange(0, index + 1);
+            return;
+        }
+
+        _pendingAddresses.Clear();
+        if (new Uri(args.Location).AbsolutePath.StartsWith("/logs", StringComparison.OrdinalIgnoreCase))
+        {
+            ApplyCriteria(LogCriteria.FromAddress(args.Location));
+            StateHasChanged();
         }
     }
 }

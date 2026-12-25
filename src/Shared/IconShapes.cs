@@ -10,6 +10,7 @@ public static class IconShapes
     public const string Spinner = "M8 3 A5 5 0 1 1 3 8";
     public const string Chrono = "M6 1 L10 1 M8 4 A5 5 0 1 1 8 14 A5 5 0 1 1 8 4 M8 9 L10 7";
     public const string Calendar = "M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4";
+    public const string Sync = "M3 8 A5 5 0 0 1 12 5 M12 2 L12 5 L9 5 M13 8 A5 5 0 0 1 4 11 M4 14 L4 11 L7 11";
     public const string Jobs = "M5 3 L12 8 L5 13 Z";
     public const string Logs = "M3 4 L13 4 M3 8 L13 8 M3 12 L9 12";
 }

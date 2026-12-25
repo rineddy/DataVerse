@@ -26,10 +26,13 @@
             </dl>
         </div>
     }
-    <a class="detail-close" href="/logs">Fermer</a>
+    <a class="detail-close" href="@CloseAddress">Fermer</a>
 </div>
 
 @code {
     /// <summary><c>null</c> si l'adresse désigne une entrée inexistante.</summary>
     [Parameter, EditorRequired] public LogItem? Log { get; set; }
+
+    /// <summary>Adresse de la liste, avec ses critères.</summary>
+    [Parameter, EditorRequired] public required string CloseAddress { get; set; }
 }
