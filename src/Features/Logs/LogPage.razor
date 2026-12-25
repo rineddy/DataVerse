@@ -46,15 +46,12 @@
     </SelectableList>
 }
 
-@if (Code is not null)
-{
-    <DetailPanel>
-        @if (HasLoaded)
-        {
-            <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
-        }
-    </DetailPanel>
-}
+<DetailPanel IsOpen="Code is not null">
+    @if (HasLoaded)
+    {
+        <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
+    }
+</DetailPanel>
 
 @code {
     private IReadOnlyList<LogItem> _logs = [];

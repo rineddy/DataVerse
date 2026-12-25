@@ -1,0 +1,12 @@
+@* Contenu de DetailPanel. Figé à la fermeture : le dernier détail reste visible pendant que le panneau glisse. *@
+@if (IsOpen)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter, EditorRequired] public bool IsOpen { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override bool ShouldRender() => IsOpen;
+}

@@ -1,8 +1,16 @@
-@* Colonne du détail, affichée par MainLayout. Une page ne l'écrit que si un élément est sélectionné. *@
+@* Colonne du détail, affichée par MainLayout. Toujours présente dans la page : le CSS la fait glisser quand elle s'ouvre ou se ferme. *@
 <SectionContent SectionName="detail">
-    <aside class="detail-panel" aria-label="Détail">@ChildContent</aside>
+    <aside class="detail-panel @(IsOpen ? "open" : null)" aria-label="Détail">
+        <div class="detail-panel-clip">
+            <div class="detail-panel-content">
+                <DetailPanelContent IsOpen="IsOpen">@ChildContent</DetailPanelContent>
+            </div>
+        </div>
+    </aside>
 </SectionContent>
 
 @code {
+    /// <summary>Vrai si un élément est sélectionné.</summary>
+    [Parameter, EditorRequired] public bool IsOpen { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

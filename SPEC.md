@@ -241,7 +241,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Cas | Affichage |
 |---|---|
 | Liste vide | « Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien |
-| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `Appear` et disparaissent avec `Disappear` (voir « Animations ») |
+| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `ShowBar` et disparaissent avec `HideBar` (voir « Animations ») |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
 La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt avec `Progress` (voir « Animations »).
@@ -365,10 +365,14 @@ Chrono             Calendar           Sync
 |---|---|---|
 | `Spin` | Rotation autour du centre de l'icône, dans le sens des aiguilles d'une montre : un tour par seconde, en boucle, à vitesse constante | Icône `Spinner` des statuts En cours et Nouvel essai, dans la liste des jobs et le Détail du Job, mais pas dans le filtre |
 | `Progress` | Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 1,5 seconde, en boucle, à vitesse constante | Barre de progression pendant un chargement |
-| `Appear` | Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu. La courbe est `easeOutCubic` : départ rapide, puis ralentissement. Elle pousse la liste progressivement | Texte « Synchro des données » et barre de progression |
-| `Disappear` | Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu. La courbe est `easeInCubic` : départ lent, puis accélération. La liste remonte progressivement | Texte « Synchro des données » et barre de progression |
+| `ShowBar` | Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu, et pousse la liste progressivement. Courbe `easeOutCubic` : départ rapide, puis ralentissement | Texte « Synchro des données » et barre de progression |
+| `HideBar` | Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu, et la liste remonte progressivement. Courbe `easeOutCubic` | Texte « Synchro des données » et barre de progression |
+| `ShowDetail` | Le panneau glisse depuis la droite, ou depuis le bas en Taille-S, en 0,2 seconde, avec un fondu. La liste prend sa taille finale dès le début, pour rester fluide et garder la ligne sélectionnée visible. Courbe `easeOutCubic` | DetailPanel, quand une ligne est sélectionnée |
+| `HideDetail` | Le panneau repart vers la droite, ou vers le bas en Taille-S, en 0,2 seconde, avec un fondu. Son contenu reste affiché pendant qu'il glisse. La liste reprend sa place à la fin, ou progressivement en Taille-S. Courbe `easeOutCubic` | DetailPanel, quand il n'y a plus de sélection |
 
-Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. Avec `Appear` et `Disappear`, la zone apparaît et disparaît d'un coup, sans glisser.
+Le DetailPanel ne glisse pas quand on passe d'une ligne à l'autre, quand on change de vue, ni quand la page s'ouvre directement sur un détail.
+
+Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. Avec les quatre autres, la zone ou le panneau apparaît et disparaît d'un coup, sans glisser.
 
 ### Formatage des dates
 

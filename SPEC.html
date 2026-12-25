@@ -413,7 +413,7 @@ th { background: var(--surface); }
 </tr>
 <tr>
 <td>Chargement</td>
-<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec <code>Appear</code> et disparaissent avec <code>Disappear</code> (voir « Animations »)</td>
+<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec <code>ShowBar</code> et disparaissent avec <code>HideBar</code> (voir « Animations »)</td>
 </tr>
 <tr>
 <td>SQL Server inaccessible <em>(provisoire)</em></td>
@@ -695,18 +695,29 @@ th { background: var(--surface); }
 <td>Barre de progression pendant un chargement</td>
 </tr>
 <tr>
-<td><code>Appear</code></td>
-<td>Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu. La courbe est <code>easeOutCubic</code> : départ rapide, puis ralentissement. Elle pousse la liste progressivement</td>
+<td><code>ShowBar</code></td>
+<td>Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu, et pousse la liste progressivement. Courbe <code>easeOutCubic</code> : départ rapide, puis ralentissement</td>
 <td>Texte « Synchro des données » et barre de progression</td>
 </tr>
 <tr>
-<td><code>Disappear</code></td>
-<td>Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu. La courbe est <code>easeInCubic</code> : départ lent, puis accélération. La liste remonte progressivement</td>
+<td><code>HideBar</code></td>
+<td>Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu, et la liste remonte progressivement. Courbe <code>easeOutCubic</code></td>
 <td>Texte « Synchro des données » et barre de progression</td>
+</tr>
+<tr>
+<td><code>ShowDetail</code></td>
+<td>Le panneau glisse depuis la droite, ou depuis le bas en Taille-S, en 0,2 seconde, avec un fondu. La liste prend sa taille finale dès le début, pour rester fluide et garder la ligne sélectionnée visible. Courbe <code>easeOutCubic</code></td>
+<td>DetailPanel, quand une ligne est sélectionnée</td>
+</tr>
+<tr>
+<td><code>HideDetail</code></td>
+<td>Le panneau repart vers la droite, ou vers le bas en Taille-S, en 0,2 seconde, avec un fondu. Son contenu reste affiché pendant qu'il glisse. La liste reprend sa place à la fin, ou progressivement en Taille-S. Courbe <code>easeOutCubic</code></td>
+<td>DetailPanel, quand il n'y a plus de sélection</td>
 </tr>
 </tbody>
 </table>
-<p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. Avec <code>Appear</code> et <code>Disappear</code>, la zone apparaît et disparaît d'un coup, sans glisser.</p>
+<p>Le DetailPanel ne glisse pas quand on passe d'une ligne à l'autre, quand on change de vue, ni quand la page s'ouvre directement sur un détail.</p>
+<p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. Avec les quatre autres, la zone ou le panneau apparaît et disparaît d'un coup, sans glisser.</p>
 <h3 id="formatage-des-dates">Formatage des dates</h3>
 <table style="--other-columns: 3">
 <thead>

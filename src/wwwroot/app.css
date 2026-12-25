@@ -17,6 +17,13 @@
     --warning: #f0b557;
     --error: #ff9a9a;
     --section-height: 40px;
+    /* Animations de SPEC.md */
+    --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --show-bar: 0.2s var(--ease-out-cubic);
+    --hide-bar: 0.2s var(--ease-out-cubic);
+    --show-detail: 0.2s var(--ease-out-cubic);
+    --hide-detail-duration: 0.2s;
+    --hide-detail: var(--hide-detail-duration) var(--ease-out-cubic);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -27,11 +34,18 @@ button { cursor: pointer; }
 p { margin: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
-/* Colonnes de la page (Taille-L). Sans détail, la dernière colonne (auto) est vide et ne prend pas de place. */
+/* Colonnes de la page (Taille-L). Sans détail, la dernière colonne (auto) est fermée et ne prend pas de place. */
 .page { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; height: 100dvh; }
 .side-bar { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; background: var(--surface); border-right: 1px solid var(--border); }
 .main-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 16px 16px 0; }
-.detail-panel { width: 450px; min-height: 0; padding: 20px 24px; overflow-y: auto; border-left: 1px solid var(--border); }
+
+/* Colonne du détail : seul son contenu glisse. Sa largeur change d'un coup, au début de l'ouverture ou à la fin de la fermeture :
+   recalculer une longue liste à chaque image serait saccadé. */
+.detail-panel { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 0; min-height: 0; opacity: 0; visibility: hidden; transition: all var(--hide-detail), width 0s var(--hide-detail-duration); }
+.detail-panel.open { width: 450px; opacity: 1; visibility: visible; transition: all var(--show-detail), width 0s; }
+.detail-panel-clip { min-height: 0; overflow: hidden; }
+.detail-panel-content { width: 450px; height: 100%; padding: 20px 24px; overflow-y: auto; border-left: 1px solid var(--border); translate: 100% 0; transition: translate var(--hide-detail); }
+.detail-panel.open .detail-panel-content { translate: 0; transition: translate var(--show-detail); }
 
 .app-name { padding: 4px 12px 12px; font-weight: 700; }
 .side-bar-link { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
@@ -62,15 +76,15 @@ h1 .icon { width: 1em; height: 1em; }
 .loading {
     display: flex; flex-flow: wrap; flex: none; align-content: end; align-items: center; gap: 12px; overflow: hidden; white-space: nowrap;
     height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; visibility: hidden;
-    transition: all 0.2s cubic-bezier(0.32, 0, 0.67, 0); /* Disappear : easeInCubic */
+    transition: all var(--hide-bar);
 }
 .loading.open {
     height: 40px; margin-top: 0; padding-bottom: 8px; opacity: 1; visibility: visible;
-    transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1); /* Appear : easeOutCubic */
+    transition: all var(--show-bar);
 }
-/* Départ d'Appear quand la zone est ouverte dès l'affichage de la page */
+/* Départ de ShowBar quand la zone est ouverte dès l'affichage de la page */
 @starting-style { .loading.open { height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .loading { transition-duration: 0s; } }
+@media (prefers-reduced-motion: reduce) { .loading, .loading.open { transition-duration: 0s; } }
 /* Durée inconnue : un segment parcourt la barre en boucle */
 .progress-bar { flex: 1; min-width: 0; height: 6px; overflow: hidden; background: var(--border); border-radius: 3px; }
 .progress-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); border-radius: 3px; animation: progress 1.5s linear infinite; }
@@ -177,10 +191,17 @@ h1 .icon { width: 1em; height: 1em; }
 /* Taille-S */
 @media (width < 1100px) {
     .page { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-    .detail-panel { width: auto; min-width: 0; max-height: 50dvh; padding: 16px; border-left: 0; border-top: 1px solid var(--border); }
+    /* La hauteur est prise dès l'ouverture : la liste peut montrer la ligne sélectionnée. À la fermeture, elle se réduit progressivement. */
+    .detail-panel, .detail-panel.open { width: auto; min-width: 0; }
+    .detail-panel { grid-template-rows: 0fr; transition: all var(--hide-detail); }
+    .detail-panel.open { grid-template-rows: 1fr; transition: all var(--show-detail), grid-template-rows 0s; }
+    .detail-panel-content { width: auto; height: auto; max-height: 50dvh; padding: 16px; border-left: 0; border-top: 1px solid var(--border); translate: 0 100%; transition: translate 0s var(--hide-detail-duration); }
     .detail h2 { margin-bottom: 12px; }
     .detail-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .detail-fields { padding-right: 16px; }
     .detail-text { margin-top: 0 !important; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--border); }
     .detail-close { margin-top: 12px; }
 }
+
+/* En dernier : l'emporte sur les transitions du détail de chaque taille */
+@media (prefers-reduced-motion: reduce) { .detail-panel, .detail-panel.open, .detail-panel .detail-panel-content { transition: none !important; } }

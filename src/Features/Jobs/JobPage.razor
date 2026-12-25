@@ -70,15 +70,12 @@
     </SelectableList>
 }
 
-@if (Id is not null)
-{
-    <DetailPanel>
-        @if (HasLoaded)
-        {
-            <JobDetail Job="_jobs.FirstOrDefault(job => job.Id == Id)" CloseAddress="@AddressOf(null)" />
-        }
-    </DetailPanel>
-}
+<DetailPanel IsOpen="Id is not null">
+    @if (HasLoaded)
+    {
+        <JobDetail Job="_jobs.FirstOrDefault(job => job.Id == Id)" CloseAddress="@AddressOf(null)" />
+    }
+</DetailPanel>
 
 @code {
     private IReadOnlyList<JobItem> _jobs = [];
