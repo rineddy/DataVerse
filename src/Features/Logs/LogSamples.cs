@@ -8,37 +8,37 @@ internal static class LogSamples
     public static readonly IReadOnlyList<LogItem> All =
     [
         // 23/12/2026
-        Create(125, "Achats", "MiseAJourTarifs.dtsx", "2026-12-23 08:32", LogStatus.Success, "1 204 tarifs lus.\nMise à jour en cours."),
-        Create(124, "Achats", "LectureTarifs.dtsx", "2026-12-23 08:30", LogStatus.Success, "Fichier des fournisseurs trouvé."),
-        Create(123, "Clients", "SynchroClients.dtsx", "2026-12-23 07:25", LogStatus.Success, "Nouvel essai lancé."),
-        Create(122, "Clients", "ConnexionCrm.dtsx", "2026-12-23 07:16", LogStatus.Success, "Connexion au CRM établie."),
-        Create(121, "Clients", "PreparationClients.dtsx", "2026-12-23 07:15", LogStatus.Success, "Tables temporaires vidées."),
+        Create(125, "ZEPHI", "STEP_1", "2026-12-23 08:32", LogStatus.Success, "1 204 tarifs lus.\nImport en cours."),
+        Create(124, "ZEPHI", "START_PROCESS", "2026-12-23 08:30", LogStatus.Success, "IMPORT_TARIFS démarré.\nFichier des fournisseurs trouvé."),
+        Create(123, "MOOR", "STEP_2", "2026-12-23 07:25", LogStatus.Success, "Nouvel essai lancé."),
+        Create(122, "MOOR", "STEP_1", "2026-12-23 07:16", LogStatus.Success, "Connexion au CRM établie."),
+        Create(121, "MOOR", "START_PROCESS", "2026-12-23 07:15", LogStatus.Success, "MERGE_CLIENTS démarré.\nTables temporaires vidées."),
 
         // 22/12/2026
-        Create(120, "Finance", "ExportComptable.dtsx", "2026-12-22 22:04", LogStatus.Success, "382 écritures exportées."),
-        Create(119, "Finance", "ImportFactures.dtsx", "2026-12-22 20:30", LogStatus.Error, "Colonne « Montant » absente.\nAucune facture importée."),
-        Create(118, "Logistique", "SuiviLivraisons.dtsx", "2026-12-22 17:32", LogStatus.Success, "96 livraisons mises à jour."),
-        Create(117, "Ventes", "ConsolidationVentes.dtsx", "2026-12-22 15:12", LogStatus.Error, "Exécution annulée par un opérateur.\nLes ventes du jour ne sont pas consolidées."),
-        Create(116, "Commandes", "ImportCommandes.dtsx", "2026-12-22 11:45", LogStatus.Success, "57 commandes importées."),
-        Create(115, "Clients", "ControleDoublons.dtsx", "2026-12-22 06:27", LogStatus.Success, "3 doublons signalés."),
-        Create(114, "Exploitation", "SauvegardeReferentiels.dtsx", "2026-12-22 01:15", LogStatus.Success, "18 tables copiées."),
+        Create(120, "FUNJOB", "STOP_PROCESS", "2026-12-22 22:04", LogStatus.Success, "COLLECT_ECRITURES terminé.\n382 écritures collectées."),
+        Create(119, "FUNJOB", "IMPORT_FACTURES", "2026-12-22 20:30", LogStatus.Error, "Colonne « Montant » absente.\nAucune facture importée."),
+        Create(118, "SENTO", "STOP_PROCESS", "2026-12-22 17:32", LogStatus.Success, "COLLECT_LIVRAISONS terminé.\n96 livraisons collectées."),
+        Create(117, "ZEPHI", "STOP_PROCESS", "2026-12-22 15:12", LogStatus.Error, "MERGE_VENTES annulé par un opérateur.\nLes ventes du jour ne sont pas fusionnées."),
+        Create(116, "SENTO", "IMPORT_COMMANDES", "2026-12-22 11:45", LogStatus.Success, "57 commandes importées."),
+        Create(115, "MOOR", "CHECK_DOUBLONS", "2026-12-22 06:27", LogStatus.Success, "3 doublons signalés."),
+        Create(114, "ZEPHI", "STOP_PROCESS", "2026-12-22 01:15", LogStatus.Success, "COLLECT_REFERENTIELS terminé.\n18 tables copiées."),
 
         // 21/12/2026
-        Create(113, "Décisionnel", "ChargementEntrepot.dtsx", "2026-12-21 23:01", LogStatus.Success, "Chargement démarré.\n12 tables à alimenter."),
-        Create(112, "Exploitation", "PurgeArchives.dtsx", "2026-12-21 18:36", LogStatus.Warning, "2 archives verrouillées.\nElles seront supprimées à la prochaine exécution."),
-        Create(111, "Finance", "ImportTauxChange.dtsx", "2026-12-21 16:10", LogStatus.Success, "31 taux importés."),
-        Create(110, "Logistique", "ExportEtiquettes.dtsx", "2026-12-21 13:25", null, "Aucun statut transmis par le composant."),
-        Create(109, "Ventes", "CalculCommissions.dtsx", "2026-12-21 10:06", LogStatus.Success, "Commissions calculées pour 24 commerciaux."),
-        Create(108, "Achats", "MiseAJourCatalogue.dtsx", "2026-12-21 08:08", LogStatus.Success, "415 articles publiés."),
-        Create(107, "Personnel", "ImportPointages.dtsx", "2026-12-21 05:31", null, "Aucun statut transmis par le composant."),
-        Create(106, "Exploitation", "ReindexationBases.dtsx", "2026-12-21 04:00", LogStatus.Success, "Index reconstruits sur 6 bases."),
+        Create(113, "ZEPHI", "START_PROCESS", "2026-12-21 23:01", LogStatus.Success, "MERGE_ENTREPOT démarré.\n12 tables à alimenter."),
+        Create(112, "SENTO", "STEP_3", "2026-12-21 18:36", LogStatus.Warning, "2 archives verrouillées.\nElles seront collectées à la prochaine exécution."),
+        Create(111, "FUNJOB", "IMPORT_TAUX_CHANGE", "2026-12-21 16:10", LogStatus.Success, "31 taux importés."),
+        Create(110, "SENTO", "STEP_2", "2026-12-21 13:25", null, "Aucun statut transmis par le composant."),
+        Create(109, "FUNJOB", "STOP_PROCESS", "2026-12-21 10:06", LogStatus.Success, "MERGE_COMMISSIONS terminé.\nCommissions fusionnées pour 24 commerciaux."),
+        Create(108, "MOOR", "CHECK_CATALOGUE", "2026-12-21 08:08", LogStatus.Success, "415 articles vérifiés."),
+        Create(107, "FUNJOB", "IMPORT_POINTAGES", "2026-12-21 05:31", null, "Aucun statut transmis par le composant."),
+        Create(106, "ZEPHI", "STOP_PROCESS", "2026-12-21 04:00", LogStatus.Success, "COLLECT_STATISTIQUES terminé.\n6 bases analysées."),
 
         // 20/12/2026
-        Create(105, "Personnel", "ExportSalaires.dtsx", "2026-12-20 21:02", LogStatus.Success, "Éléments variables transmis."),
-        Create(104, "Commandes", "ArchivageCommandes.dtsx", "2026-12-20 18:26", LogStatus.Success, "1 980 commandes archivées."),
-        Create(103, "Logistique", "ImportRetours.dtsx", "2026-12-20 12:40", LogStatus.Success, "14 retours importés."),
-        Create(102, "Clients", "VerificationAdresses.dtsx", "2026-12-20 09:35", LogStatus.Success, "Toutes les adresses sont valides."),
-        Create(101, "Exploitation", "NettoyageJournaux.dtsx", "2026-12-20 03:00", LogStatus.Success, "Journaux de novembre supprimés."),
+        Create(105, "FUNJOB", "STEP_1", "2026-12-20 21:02", LogStatus.Success, "Éléments variables collectés."),
+        Create(104, "SENTO", "STEP_2", "2026-12-20 18:26", LogStatus.Success, "1 980 commandes fusionnées."),
+        Create(103, "SENTO", "IMPORT_RETOURS", "2026-12-20 12:40", LogStatus.Success, "14 retours importés."),
+        Create(102, "MOOR", "CHECK_ADRESSES", "2026-12-20 09:35", LogStatus.Success, "Toutes les adresses sont valides."),
+        Create(101, "ZEPHI", "STOP_PROCESS", "2026-12-20 03:00", LogStatus.Success, "COLLECT_JOURNAUX terminé."),
     ];
 
     private static LogItem Create(int code, string application, string component, string date, LogStatus? status, string comment) => new()

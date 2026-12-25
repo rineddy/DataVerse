@@ -85,9 +85,9 @@ h1 .icon { width: 1em; height: 1em; }
 .selectable-list:focus-visible .selectable-row.selected { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .job-list { grid-template-columns: max-content max-content max-content minmax(0, 1fr); }
-.log-list { grid-template-columns: max-content max-content minmax(0, 1fr); }
+.log-list { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
 .job-time, .log-time { text-align: right; }
-.job-duration, .job-name { white-space: nowrap; }
+.job-duration, .job-name, .log-application { white-space: nowrap; }
 
 /* Filtres des jobs et des logs */
 .filter { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -99,8 +99,9 @@ h1 .icon { width: 1em; height: 1em; }
 /* Même largeur avec le tiret qu'avec l'heure */
 .sync-time { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
 .filter-criteria { display: flex; flex-wrap: wrap; gap: 8px 12px; padding-left: 12px; border-left: 1px solid var(--border); }
-.filter-name { flex: 1 1 120px; min-width: 0; max-width: 220px; padding: 0 10px; }
-.log-filter .filter-name { flex-basis: 180px; }
+.filter-name { flex: 1 1 120px; min-width: 0; max-width: 400px; padding: 0 10px; }
+/* Assez large pour afficher tout le libellé */
+.log-filter .filter-name { flex-basis: 283px; }
 .filter-name::placeholder { color: var(--muted-text); opacity: 1; }
 .filter-statuses { display: flex; gap: 4px; }
 .filter-status { display: grid; place-items: center; width: 36px; padding: 0; }

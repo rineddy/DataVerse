@@ -7,7 +7,6 @@
 <PageTitle>Logs applicatifs - DataVerse</PageTitle>
 
 <h1><IconOnly Shape="@IconShapes.Logs" />Logs applicatifs</h1>
-<p>Données fictives, en attendant la vraie source.</p>
 <LogFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="SyncAsync" LastSyncDate="_lastSyncDate"
            IsDisabled="_isLoading" />
 
@@ -40,7 +39,8 @@ else
                             <LogStatusBadge Status="log.Statut" IsIconOnly="true" />
                             <span class="ellipsis">@log.NomComposant</span>
                         </span>
-                        <span class="ellipsis">@log.NomApplication</span>
+                        <span class="ellipsis muted">@log.Commentaire</span>
+                        <span class="log-application">@log.NomApplication</span>
                     </SelectableRow>
                 }
             </section>

@@ -99,12 +99,12 @@ Le titre reste celui de la vue quand un détail est ouvert.
 │                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │                            │
 │                    │                   │ [Période d'exécution]              │                            │
 │ [Jobs SSIS]        │   2026-12-23                                           │                            │
-│  Logs applicatifs  │        08:30  2min 10s  ◌ Mise à jour des tarifs 12-24 │                            │
+│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │                            │
 │                    │   2026-12-22                                           │                            │
-│                    │        22:00  4min 27s  ✓ Export comptable       12-29 │                            │
-│                    │        20:30  35s       ✗ Import des factures    12-29 │                            │
+│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │                            │
+│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │                            │
 │                    │ Non exécutés                                           │                            │
-│                    │            -            - Calcul des stocks      12-23 │                            │
+│                    │            -            - MERGE_STOCKS           12-23 │                            │
 └────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
 ```
 
@@ -150,7 +150,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │ Détail du Job                                  │
 │                                                │
 │ Id            5f0c1a52-0000-4000-8000-…        │
-│ Nom           Import des commandes             │
+│ Nom           IMPORT_COMMANDES                 │
 │ Actif         Oui                              │
 │ ────────────────────────────────────────────── │
 │ Exécuté le    2026-12-23 01:00                 │
@@ -171,16 +171,18 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Titre :** « Logs applicatifs », précédé de l'icône `Logs`, dans la couleur et à la taille du titre.
 - **Synchro :** le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière synchro des logs affichés.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
-  - **Nom ou commentaire :** le composant, l'application ou le commentaire contient le texte saisi dans le champ « Nom ou commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
+  - **App ou Composant ou Commentaire :** le composant, l'application ou le commentaire contient le texte saisi dans le champ « App ou Composant ou Commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.
   - **Période du log :** un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Date. Voir « Calendrier de la période ».
   - **Adresse :** les critères y sont écrits (`/logs?text=montant&status=error&status=warning&from=2026-12-21&to=2026-12-22`, et `status=none` sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.
   - **Aucun résultat :** « Aucun log ne correspond aux critères. »
   - **Log sélectionné masqué par un critère :** son détail reste ouvert.
-- **Colonnes** *(provisoire)* : Date, Composant, Application. Le tableau n'a pas de ligne d'en-tête.
+- **Colonnes** *(provisoire)* : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.
 - **Sections :** les logs d'un même jour sont précédés d'une ligne avec la date, au format `Jour`.
 - **Date :** au format `Horaire`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.
-- **Composant :** dans une colonne à la largeur de son contenu, sans retour à la ligne. Application occupe le reste.
+- **Composant :** dans une colonne à la largeur de son contenu, sans retour à la ligne.
+- **Commentaire :** dans la couleur `MutedText`. Il occupe toute la place restante, sur une seule ligne. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.
+- **Application :** en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.
 - **Statut :** pas de colonne. Son icône, dans sa couleur, précède le nom du composant. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret `-` en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les composants restent alignés.
 - **Clic sur une ligne :** ouvre le Détail du Log.
 - **Sans sélection :** le DetailPanel affiche « Sélectionnez une entrée. »
@@ -188,13 +190,13 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 ```text
 ┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
 │ DataVerse          │ Logs applicatifs                                       │ Sélectionnez une entrée.   │
-│                    │ [14:32 ⟳ Synchro] │ [Nom ou commentaire] [✓][▲][✗][-]  │                            │
-│                    │                   │ [Période du log]                   │                            │
+│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │                            │
+│                    │                   │ [✓][▲][✗][-] [Période du log]      │                            │
 │  Jobs SSIS         │   2026-12-22                                           │                            │
-│ [Logs applicatifs] │        20:30  ✗ ImportFactures.dtsx       Finance      │                            │
-│                    │        17:32  ✓ SuiviLivraisons.dtsx      Logistique   │                            │
+│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │                            │
+│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │                            │
 │                    │   2026-12-21                                           │                            │
-│                    │        18:36  ▲ PurgeArchives.dtsx        Exploitation │                            │
+│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │                            │
 └────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
 ```
 
@@ -213,8 +215,8 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │ Détail du Log                                  │
 │                                                │
 │ Code          102                              │
-│ Application   Commandes                        │
-│ Composant     Chargement                       │
+│ Application   SENTO                            │
+│ Composant     IMPORT_COMMANDES                 │
 │ ────────────────────────────────────────────── │
 │ Date          2026-12-23 01:00                 │
 │ Statut        ✗ Erreur                         │
@@ -261,7 +263,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 | | `ActionHover` | `#2a6fd6` | Bouton Synchro survolé |
 | | `Selected` | `#22344d` | Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre |
 | **Textes** | `Text` | `#ffffff` | Titres et contenu, texte saisi et libellés du filtre |
-| | `MutedText` | `#a0a6b0` | Libellés du détail, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job », « Nom ou commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
+| | `MutedText` | `#a0a6b0` | Libellés du détail, commentaire dans la liste des logs, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job », « App ou Composant ou Commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
 | | `Accent` | `#8ab8ff` | Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre |
 | **Statuts** | `Running` | `#8ab8ff` | En cours |
 | | `Success` | `#6fd397` | Succès |
@@ -452,6 +454,9 @@ Données fictives pour la maquette, en attendant les vraies sources.
 - La lecture de chaque jeu dure 2 secondes, pour simuler celle de SQL Server.
 - Un job exécuté a toujours une durée, même En cours ou en Nouvel essai.
 - Un job planifié non exécuté n'a ni statut, ni Exécuté le, ni Durée, ni log. Il est donc affiché à la fin de la liste, sous « Non exécutés ».
+- Nom d'un job : `IMPORT_<objet>`, `COLLECT_<données>` ou `MERGE_<informations>`, comme `IMPORT_FACTURES`.
+- Composant d'un log : `START_PROCESS`, `STOP_PROCESS`, `STEP_<numéro>`, `IMPORT_<objet>` ou `CHECK_<objet>`, comme `CHECK_ADRESSES`.
+- Application d'un log : `ZEPHI`, `MOOR`, `FUNJOB` ou `SENTO`.
 - Les 2 logs en erreur sont ceux du job en Erreur et du job Annulé.
 
 ### Énumérations et constantes
@@ -503,7 +508,7 @@ Pour l'instant, il n'y a pas de connexion utilisateur et les échanges se font e
 
 ## État actuel
 
-- Les vues Jobs SSIS et Logs applicatifs affichent les jeux de données fictifs, signalés à l'écran seulement dans Logs applicatifs.
+- Les vues Jobs SSIS et Logs applicatifs affichent les jeux de données fictifs, sans le signaler à l'écran.
 - L'affichage « SQL Server inaccessible » du tableau « Cas à prévoir » n'existe pas encore.
 - La recherche et les historiques n'existent pas encore : rien n'est enregistré dans `dataverse.db`.
 

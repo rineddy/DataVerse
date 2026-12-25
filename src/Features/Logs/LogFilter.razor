@@ -1,7 +1,7 @@
 <fieldset class="filter log-filter" aria-label="Filtre des logs" disabled="@IsDisabled">
     <SyncButton LastSyncDate="LastSyncDate" SyncRequested="SyncRequested" />
     <div class="filter-criteria">
-        <input class="filter-name" type="text" placeholder="Nom ou commentaire" aria-label="Nom ou commentaire" autocomplete="off" spellcheck="false"
+        <input class="filter-name" type="text" placeholder="App ou Composant ou Commentaire" aria-label="App ou Composant ou Commentaire" autocomplete="off" spellcheck="false"
                @bind:get="Criteria.Text" @bind:set="ChangeTextAsync" @bind:event="oninput" />
 
         <div class="filter-statuses" role="group" aria-label="Statut">
