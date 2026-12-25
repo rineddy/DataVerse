@@ -17,13 +17,13 @@ Consulter les jobs SQL Server Agent, qui lancent des packages SSIS, et leurs log
 
 ## Interface
 
-La page est découpée en 3 colonnes :
+La page est découpée en 3 colonnes, ou 2 sans sélection :
 
 | Colonne | Contenu |
 |---|---|
 | SideBar | Navigation vers les vues Jobs SSIS et Logs applicatifs ; chaque lien est précédé de son icône, la vue active est mise en évidence |
 | MainPanel | La liste de la vue choisie |
-| DetailPanel | Le détail de l'élément sélectionné, ou une invitation à en choisir un |
+| DetailPanel | Le détail de l'élément sélectionné. Il n'est affiché que si une ligne est sélectionnée ; sinon, le MainPanel prend sa place |
 
 - L'application s'ouvre sur la vue Jobs SSIS.
 - Un clic n'importe où sur une ligne affiche son détail.
@@ -44,7 +44,7 @@ La page est découpée en 3 colonnes :
 | **Taille-S** | largeur < 1100 px | **Colonnes :** elles s'empilent sur toute la largeur, dans l'ordre SideBar, MainPanel, DetailPanel. |
 | | | **Détail ouvert :** le DetailPanel reste sous la liste. Il occupe au plus la moitié de la hauteur de la page, et défile si son contenu est plus haut. |
 | | | **Colonnes du détail :** le détail est réparti en 2 colonnes de même largeur, séparées par un trait vertical. Description (Détail du Job) ou Commentaire (Détail du Log) passe dans la colonne de droite, sans la barre horizontale qui précède. Le titre reste au-dessus et Fermer en dessous. |
-| | | **Sans sélection :** l'invitation à choisir un élément est sous la liste. |
+| | | **Sans sélection :** la liste occupe toute la hauteur sous la SideBar. |
 | | | **Séparations :** les traits entre les colonnes deviennent horizontaux. |
 
 Les modifications se cumulent : la Taille-S reprend celles de la Taille-M.
@@ -91,21 +91,21 @@ Le titre reste celui de la vue quand un détail est ouvert.
 - **Planifié :** au format `Date`, précédé de l'icône `Calendar`. Si la place manque, la date est tronquée et se termine par « … ». Sans date : `-`, sans icône.
 - **Statut :** pas de colonne. Son icône, dans sa couleur, précède le nom. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret `-` en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les noms restent alignés.
 - **Clic sur une ligne :** ouvre le Détail du Job.
-- **Sans sélection :** le DetailPanel affiche « Sélectionnez un job. »
+- **Sans sélection :** le DetailPanel n'est pas affiché.
 
 ```text
-┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
-│ DataVerse          │ Jobs SSIS                                              │ Sélectionnez un job.       │
-│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │                            │
-│                    │                   │ [Période d'exécution]              │                            │
-│ [Jobs SSIS]        │   2026-12-23                                           │                            │
-│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │                            │
-│                    │   2026-12-22                                           │                            │
-│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │                            │
-│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │                            │
-│                    │ Non exécutés                                           │                            │
-│                    │            -            - MERGE_STOCKS           12-23 │                            │
-└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+┌────────────────────┬────────────────────────────────────────────────────────┐
+│ DataVerse          │ Jobs SSIS                                              │
+│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │
+│                    │                   │ [Période d'exécution]              │
+│ [Jobs SSIS]        │   2026-12-23                                           │
+│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │
+│                    │   2026-12-22                                           │
+│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │
+│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │
+│                    │ Non exécutés                                           │
+│                    │            -            - MERGE_STOCKS           12-23 │
+└────────────────────┴────────────────────────────────────────────────────────┘
 ```
 
 #### Calendrier de la période
@@ -185,25 +185,25 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Application :** en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.
 - **Statut :** pas de colonne. Son icône, dans sa couleur, précède le nom du composant. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret `-` en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les composants restent alignés.
 - **Clic sur une ligne :** ouvre le Détail du Log.
-- **Sans sélection :** le DetailPanel affiche « Sélectionnez une entrée. »
+- **Sans sélection :** le DetailPanel n'est pas affiché.
 
 ```text
-┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
-│ DataVerse          │ Logs applicatifs                                       │ Sélectionnez une entrée.   │
-│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │                            │
-│                    │                   │ [✓][▲][✗][-] [Période du log]      │                            │
-│  Jobs SSIS         │   2026-12-22                                           │                            │
-│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │                            │
-│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │                            │
-│                    │   2026-12-21                                           │                            │
-│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │                            │
-└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+┌────────────────────┬────────────────────────────────────────────────────────┐
+│ DataVerse          │ Logs applicatifs                                       │
+│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │
+│                    │                   │ [✓][▲][✗][-] [Période du log]      │
+│  Jobs SSIS         │   2026-12-22                                           │
+│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │
+│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │
+│                    │   2026-12-21                                           │
+│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │
+└────────────────────┴────────────────────────────────────────────────────────┘
 ```
 
 ### Détail du Log
 
 - **Titre :** « Détail du Log », identique pour tous les logs.
-- **Champs, dans l'ordre :** Code, Application, Composant, Date, Statut, puis Commentaire avec la valeur sous le libellé.
+- **Champs, dans l'ordre :** Code, Application, Date, Composant, Statut, puis Commentaire avec la valeur sous le libellé.
 - **Icônes :** celle du statut, dans sa couleur, devant sa valeur. Sans statut : `-`, sans icône ni libellé.
 - **Séparations :** une barre horizontale avant Date et avant Commentaire.
 - Le commentaire est affiché en entier, avec ses retours à la ligne.
@@ -216,9 +216,9 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │                                                │
 │ Code          102                              │
 │ Application   SENTO                            │
-│ Composant     IMPORT_COMMANDES                 │
 │ ────────────────────────────────────────────── │
 │ Date          2026-12-23 01:00                 │
+│ Composant     IMPORT_COMMANDES                 │
 │ Statut        ✗ Erreur                         │
 │ ────────────────────────────────────────────── │
 │ Commentaire                                    │
@@ -234,7 +234,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Dates :** voir « Formatage des dates ». La maquette de la liste des jobs abrège Planifié.
 - **Icônes :** les maquettes les remplacent par des caractères (`✓`, `✗`, `▲`, `□`, `-`, `◌` pour le spinner et `⟳` pour `Sync`), et n'affichent ni `Chrono`, ni `Calendar`, ni celles de la SideBar.
 - **Champ absent :** affiché `-`, en texte simple, centré sur la largeur d'une icône (16 px), sauf la Durée dans la liste des jobs, laissée vide.
-- **Fermer :** ferme le détail et revient à la liste, sans sélection. Les critères de filtrage restent.
+- **Fermer :** ferme le détail et revient à la liste, sans sélection : le DetailPanel disparaît. Les critères de filtrage restent.
 
 ### Cas à prévoir
 
@@ -244,7 +244,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Chargement | L'icône `Spinner` dans le MainPanel, à la place de la liste, après 0,3 s pour éviter un clignotement |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
-Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel reste vide jusqu'à la fin du chargement.
+Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
 
 ## Présentation
 

@@ -80,7 +80,7 @@ th { background: var(--surface); }
 <li>L'interface est en français.</li>
 </ul>
 <h2 id="interface">Interface</h2>
-<p>La page est découpée en 3 colonnes :</p>
+<p>La page est découpée en 3 colonnes, ou 2 sans sélection :</p>
 <table>
 <thead>
 <tr>
@@ -99,7 +99,7 @@ th { background: var(--surface); }
 </tr>
 <tr>
 <td>DetailPanel</td>
-<td>Le détail de l'élément sélectionné, ou une invitation à en choisir un</td>
+<td>Le détail de l'élément sélectionné. Il n'est affiché que si une ligne est sélectionnée ; sinon, le MainPanel prend sa place</td>
 </tr>
 </tbody>
 </table>
@@ -160,7 +160,7 @@ th { background: var(--surface); }
 <tr>
 <td></td>
 <td></td>
-<td><strong>Sans sélection :</strong> l'invitation à choisir un élément est sous la liste.</td>
+<td><strong>Sans sélection :</strong> la liste occupe toute la hauteur sous la SideBar.</td>
 </tr>
 <tr>
 <td></td>
@@ -258,20 +258,20 @@ th { background: var(--surface); }
 <li><strong>Planifié :</strong> au format <code>Date</code>, précédé de l'icône <code>Calendar</code>. Si la place manque, la date est tronquée et se termine par « … ». Sans date : <code>-</code>, sans icône.</li>
 <li><strong>Statut :</strong> pas de colonne. Son icône, dans sa couleur, précède le nom. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret <code>-</code> en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les noms restent alignés.</li>
 <li><strong>Clic sur une ligne :</strong> ouvre le Détail du Job.</li>
-<li><strong>Sans sélection :</strong> le DetailPanel affiche « Sélectionnez un job. »</li>
+<li><strong>Sans sélection :</strong> le DetailPanel n'est pas affiché.</li>
 </ul>
-<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
-│ DataVerse          │ Jobs SSIS                                              │ Sélectionnez un job.       │
-│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │                            │
-│                    │                   │ [Période d'exécution]              │                            │
-│ [Jobs SSIS]        │   2026-12-23                                           │                            │
-│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │                            │
-│                    │   2026-12-22                                           │                            │
-│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │                            │
-│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │                            │
-│                    │ Non exécutés                                           │                            │
-│                    │            -            - MERGE_STOCKS           12-23 │                            │
-└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┐
+│ DataVerse          │ Jobs SSIS                                              │
+│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │
+│                    │                   │ [Période d'exécution]              │
+│ [Jobs SSIS]        │   2026-12-23                                           │
+│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │
+│                    │   2026-12-22                                           │
+│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │
+│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │
+│                    │ Non exécutés                                           │
+│                    │            -            - MERGE_STOCKS           12-23 │
+└────────────────────┴────────────────────────────────────────────────────────┘
 </code></pre>
 <h4 id="calendrier-de-la-période">Calendrier de la période</h4>
 <p>Il est identique dans les filtres des jobs et des logs, sauf le libellé sans période : « Période d'exécution » ou « Période du log ».</p>
@@ -348,23 +348,23 @@ th { background: var(--surface); }
 <li><strong>Application :</strong> en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.</li>
 <li><strong>Statut :</strong> pas de colonne. Son icône, dans sa couleur, précède le nom du composant. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret <code>-</code> en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les composants restent alignés.</li>
 <li><strong>Clic sur une ligne :</strong> ouvre le Détail du Log.</li>
-<li><strong>Sans sélection :</strong> le DetailPanel affiche « Sélectionnez une entrée. »</li>
+<li><strong>Sans sélection :</strong> le DetailPanel n'est pas affiché.</li>
 </ul>
-<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
-│ DataVerse          │ Logs applicatifs                                       │ Sélectionnez une entrée.   │
-│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │                            │
-│                    │                   │ [✓][▲][✗][-] [Période du log]      │                            │
-│  Jobs SSIS         │   2026-12-22                                           │                            │
-│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │                            │
-│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │                            │
-│                    │   2026-12-21                                           │                            │
-│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │                            │
-└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┐
+│ DataVerse          │ Logs applicatifs                                       │
+│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │
+│                    │                   │ [✓][▲][✗][-] [Période du log]      │
+│  Jobs SSIS         │   2026-12-22                                           │
+│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │
+│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │
+│                    │   2026-12-21                                           │
+│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │
+└────────────────────┴────────────────────────────────────────────────────────┘
 </code></pre>
 <h3 id="détail-du-log">Détail du Log</h3>
 <ul>
 <li><strong>Titre :</strong> « Détail du Log », identique pour tous les logs.</li>
-<li><strong>Champs, dans l'ordre :</strong> Code, Application, Composant, Date, Statut, puis Commentaire avec la valeur sous le libellé.</li>
+<li><strong>Champs, dans l'ordre :</strong> Code, Application, Date, Composant, Statut, puis Commentaire avec la valeur sous le libellé.</li>
 <li><strong>Icônes :</strong> celle du statut, dans sa couleur, devant sa valeur. Sans statut : <code>-</code>, sans icône ni libellé.</li>
 <li><strong>Séparations :</strong> une barre horizontale avant Date et avant Commentaire.</li>
 <li>Le commentaire est affiché en entier, avec ses retours à la ligne.</li>
@@ -376,9 +376,9 @@ th { background: var(--surface); }
 │                                                │
 │ Code          102                              │
 │ Application   SENTO                            │
-│ Composant     IMPORT_COMMANDES                 │
 │ ────────────────────────────────────────────── │
 │ Date          2026-12-23 01:00                 │
+│ Composant     IMPORT_COMMANDES                 │
 │ Statut        ✗ Erreur                         │
 │ ────────────────────────────────────────────── │
 │ Commentaire                                    │
@@ -393,7 +393,7 @@ th { background: var(--surface); }
 <li><strong>Dates :</strong> voir « Formatage des dates ». La maquette de la liste des jobs abrège Planifié.</li>
 <li><strong>Icônes :</strong> les maquettes les remplacent par des caractères (<code>✓</code>, <code>✗</code>, <code>▲</code>, <code>□</code>, <code>-</code>, <code>◌</code> pour le spinner et <code>⟳</code> pour <code>Sync</code>), et n'affichent ni <code>Chrono</code>, ni <code>Calendar</code>, ni celles de la SideBar.</li>
 <li><strong>Champ absent :</strong> affiché <code>-</code>, en texte simple, centré sur la largeur d'une icône (16 px), sauf la Durée dans la liste des jobs, laissée vide.</li>
-<li><strong>Fermer :</strong> ferme le détail et revient à la liste, sans sélection. Les critères de filtrage restent.</li>
+<li><strong>Fermer :</strong> ferme le détail et revient à la liste, sans sélection : le DetailPanel disparaît. Les critères de filtrage restent.</li>
 </ul>
 <h3 id="cas-à-prévoir">Cas à prévoir</h3>
 <table>
@@ -418,7 +418,7 @@ th { background: var(--surface); }
 </tr>
 </tbody>
 </table>
-<p>Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel reste vide jusqu'à la fin du chargement.</p>
+<p>Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.</p>
 <h2 id="présentation">Présentation</h2>
 <h3 id="palette-de-couleurs">Palette de couleurs</h3>
 <p>L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes <em>(provisoire)</em>.</p>

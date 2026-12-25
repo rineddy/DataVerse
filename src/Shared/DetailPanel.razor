@@ -1,0 +1,8 @@
+@* Colonne du détail, affichée par MainLayout. Une page ne l'écrit que si un élément est sélectionné. *@
+<SectionContent SectionName="detail">
+    <aside class="detail-panel" aria-label="Détail">@ChildContent</aside>
+</SectionContent>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

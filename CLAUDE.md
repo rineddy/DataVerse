@@ -44,7 +44,8 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Program.cs` | Configuration, démarrage, liste des fonctionnalités |
 | `Features/Jobs/`, `Features/Logs/` | Les vues Jobs et Logs |
 | `Shared/App.razor`, `Shared/Routes.razor` | Squelette HTML et choix de la page |
-| `Shared/MainLayout.razor`, `Shared/SideBar.razor` | Les 3 colonnes et le menu |
+| `Shared/MainLayout.razor`, `Shared/SideBar.razor` | Les colonnes et le menu |
+| `Shared/DetailPanel.razor` | Colonne du détail, placée par `MainLayout` à droite de la liste |
 | `Shared/SelectableList.razor`, `Shared/SelectableRow.razor` | Liste défilante et ses lignes, avec sélection au clavier |
 | `Shared/StatusBadge.razor` | Statut avec icône et couleur |
 | `Shared/MissingValue.razor`, `Shared/DateFormats.cs` | Tiret d'un champ absent, formats de date |
@@ -69,7 +70,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 
 ### Pages
 
-- Une page s'affiche dans le MainPanel et remplit le DetailPanel avec `<SectionContent SectionName="detail">`.
+- Une page s'affiche dans le MainPanel et remplit le DetailPanel avec `<DetailPanel>`, écrit seulement si un élément est sélectionné.
 - L'élément sélectionné vient de l'adresse (`@page "/jobs/{Id:guid}"`), pas d'une variable du composant.
 
 ## Règles de nommage

@@ -72,16 +72,15 @@ else
     </SelectableList>
 }
 
-<SectionContent SectionName="detail">
-    @if (Id is null)
-    {
-        <p>Sélectionnez un job.</p>
-    }
-    else if (!_isLoading)
-    {
-        <JobDetail Job="_jobs.FirstOrDefault(job => job.Id == Id)" CloseAddress="@AddressOf(null)" />
-    }
-</SectionContent>
+@if (Id is not null)
+{
+    <DetailPanel>
+        @if (!_isLoading)
+        {
+            <JobDetail Job="_jobs.FirstOrDefault(job => job.Id == Id)" CloseAddress="@AddressOf(null)" />
+        }
+    </DetailPanel>
+}
 
 @code {
     private IReadOnlyList<JobItem> _jobs = [];

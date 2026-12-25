@@ -48,16 +48,15 @@ else
     </SelectableList>
 }
 
-<SectionContent SectionName="detail">
-    @if (Code is null)
-    {
-        <p>Sélectionnez une entrée.</p>
-    }
-    else if (!_isLoading)
-    {
-        <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
-    }
-</SectionContent>
+@if (Code is not null)
+{
+    <DetailPanel>
+        @if (!_isLoading)
+        {
+            <LogDetail Log="_logs.FirstOrDefault(log => log.CodeExecution == Code)" CloseAddress="@AddressOf(null)" />
+        }
+    </DetailPanel>
+}
 
 @code {
     private IReadOnlyList<LogItem> _logs = [];
