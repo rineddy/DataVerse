@@ -171,10 +171,10 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Titre :** « Logs applicatifs », précédé de l'icône `Logs`, dans la couleur et à la taille du titre.
 - **Synchro :** le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière synchro des logs affichés.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
-  - **App ou Composant ou Commentaire :** le composant, l'application ou le commentaire contient le texte saisi dans le champ « App ou Composant ou Commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
+  - **App ou Composant ou Commentaire :** le texte saisi est découpé en mots, séparés par des espaces. Chaque mot doit être contenu dans l'application, le composant ou le commentaire ; tous doivent être trouvés, dans n'importe quel ordre et pas forcément dans le même champ. Par exemple, « zephi stop » trouve les logs `STOP_PROCESS` de `ZEPHI`. Les majuscules et les accents sont ignorés. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.
   - **Période du log :** un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Date. Voir « Calendrier de la période ».
-  - **Adresse :** les critères y sont écrits (`/logs?text=montant&status=error&status=warning&from=2026-12-21&to=2026-12-22`, et `status=none` sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.
+  - **Adresse :** les critères y sont écrits (`/logs?text=funjob%20montant&status=error&status=warning&from=2026-12-21&to=2026-12-22`, et `status=none` sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.
   - **Aucun résultat :** « Aucun log ne correspond aux critères. »
   - **Log sélectionné masqué par un critère :** son détail reste ouvert.
 - **Colonnes** *(provisoire)* : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.
@@ -447,14 +447,16 @@ Données fictives pour la maquette, en attendant les vraies sources.
 
 | Jeu | Nombre | Période | Tri | Statuts |
 |---|---|---|---|---|
-| Jobs | 25 | 4 jours : 5, 7, 8 et 5 | Exécuté le, du plus récent au plus ancien | Le jour le plus récent : 1 En cours, 1 Nouvel essai et 3 planifiés non exécutés. Le 2e jour : 1 Annulé et 1 Erreur. Les autres en Succès |
-| Logs | 25 | 4 jours : 5, 7, 8 et 5 | Date, du plus récent au plus ancien | Le 2e jour : 2 Erreur. Le 3e jour : 1 Alerte et 2 sans statut. Les autres en Succès |
+| Jobs | 50 | 7 jours | Exécuté le, du plus récent au plus ancien | Le jour le plus récent : 1 En cours, 1 Nouvel essai et 3 planifiés non exécutés. Le 2e jour : 1 Annulé et 1 Erreur. Les autres en Succès |
+| Logs | 500 | 7 jours | Date, du plus récent au plus ancien | Le 2e jour : 2 Erreur. Environ 4 % en Alerte et 4 % sans statut, répartis sur les 7 jours. Les autres en Succès |
 
-- Répartition, du jour le plus récent au plus ancien : 5 le 23/12/2026, 7 le 22/12/2026, 8 le 21/12/2026, 5 le 20/12/2026. Les dates sont fixes.
+- Répartition des jobs : 7 par jour du 17/12/2026 au 23/12/2026, sauf 8 le 21/12/2026. Les 3 jobs non exécutés, planifiés le 23/12/2026, sont comptés ce jour-là.
+- Répartition des logs : 72 par jour du 17/12/2026 au 19/12/2026, puis 71 par jour jusqu'au 23/12/2026.
+- Les dates sont fixes. Dans chaque jeu, 25 éléments sont écrits à la main ; les autres sont générés, toujours à l'identique.
 - La lecture de chaque jeu dure 2 secondes, pour simuler celle de SQL Server.
 - Un job exécuté a toujours une durée, même En cours ou en Nouvel essai.
 - Un job planifié non exécuté n'a ni statut, ni Exécuté le, ni Durée, ni log. Il est donc affiché à la fin de la liste, sous « Non exécutés ».
-- Nom d'un job : `IMPORT_<objet>`, `COLLECT_<données>` ou `MERGE_<informations>`, comme `IMPORT_FACTURES`.
+- Nom d'un job : `IMPORT_<objet>`, `COLLECT_<données>` ou `MERGE_<informations>`, comme `IMPORT_FACTURES`. Celui d'un job généré se termine par une ville, comme `IMPORT_FACTURES_LYON`.
 - Composant d'un log : `START_PROCESS`, `STOP_PROCESS`, `STEP_<numéro>`, `IMPORT_<objet>` ou `CHECK_<objet>`, comme `CHECK_ADRESSES`.
 - Application d'un log : `ZEPHI`, `MOOR`, `FUNJOB` ou `SENTO`.
 - Les 2 logs en erreur sont ceux du job en Erreur et du job Annulé.

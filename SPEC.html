@@ -332,10 +332,10 @@ th { background: var(--surface); }
 <li><strong>Synchro :</strong> le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière synchro des logs affichés.</li>
 <li><strong>Critères de filtrage :</strong> sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
 <ul>
-<li><strong>App ou Composant ou Commentaire :</strong> le composant, l'application ou le commentaire contient le texte saisi dans le champ « App ou Composant ou Commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.</li>
+<li><strong>App ou Composant ou Commentaire :</strong> le texte saisi est découpé en mots, séparés par des espaces. Chaque mot doit être contenu dans l'application, le composant ou le commentaire ; tous doivent être trouvés, dans n'importe quel ordre et pas forcément dans le même champ. Par exemple, « zephi stop » trouve les logs <code>STOP_PROCESS</code> de <code>ZEPHI</code>. Les majuscules et les accents sont ignorés. La liste se met à jour pendant la saisie.</li>
 <li><strong>Statut :</strong> un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.</li>
 <li><strong>Période du log :</strong> un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Date. Voir « Calendrier de la période ».</li>
-<li><strong>Adresse :</strong> les critères y sont écrits (<code>/logs?text=montant&amp;status=error&amp;status=warning&amp;from=2026-12-21&amp;to=2026-12-22</code>, et <code>status=none</code> sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.</li>
+<li><strong>Adresse :</strong> les critères y sont écrits (<code>/logs?text=funjob%20montant&amp;status=error&amp;status=warning&amp;from=2026-12-21&amp;to=2026-12-22</code>, et <code>status=none</code> sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.</li>
 <li><strong>Aucun résultat :</strong> « Aucun log ne correspond aux critères. »</li>
 <li><strong>Log sélectionné masqué par un critère :</strong> son détail reste ouvert.</li>
 </ul>
@@ -912,26 +912,28 @@ th { background: var(--surface); }
 <tbody>
 <tr>
 <td>Jobs</td>
-<td>25</td>
-<td>4 jours : 5, 7, 8 et 5</td>
+<td>50</td>
+<td>7 jours</td>
 <td>Exécuté le, du plus récent au plus ancien</td>
 <td>Le jour le plus récent : 1 En cours, 1 Nouvel essai et 3 planifiés non exécutés. Le 2e jour : 1 Annulé et 1 Erreur. Les autres en Succès</td>
 </tr>
 <tr>
 <td>Logs</td>
-<td>25</td>
-<td>4 jours : 5, 7, 8 et 5</td>
+<td>500</td>
+<td>7 jours</td>
 <td>Date, du plus récent au plus ancien</td>
-<td>Le 2e jour : 2 Erreur. Le 3e jour : 1 Alerte et 2 sans statut. Les autres en Succès</td>
+<td>Le 2e jour : 2 Erreur. Environ 4 % en Alerte et 4 % sans statut, répartis sur les 7 jours. Les autres en Succès</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>Répartition, du jour le plus récent au plus ancien : 5 le 23/12/2026, 7 le 22/12/2026, 8 le 21/12/2026, 5 le 20/12/2026. Les dates sont fixes.</li>
+<li>Répartition des jobs : 7 par jour du 17/12/2026 au 23/12/2026, sauf 8 le 21/12/2026. Les 3 jobs non exécutés, planifiés le 23/12/2026, sont comptés ce jour-là.</li>
+<li>Répartition des logs : 72 par jour du 17/12/2026 au 19/12/2026, puis 71 par jour jusqu'au 23/12/2026.</li>
+<li>Les dates sont fixes. Dans chaque jeu, 25 éléments sont écrits à la main ; les autres sont générés, toujours à l'identique.</li>
 <li>La lecture de chaque jeu dure 2 secondes, pour simuler celle de SQL Server.</li>
 <li>Un job exécuté a toujours une durée, même En cours ou en Nouvel essai.</li>
 <li>Un job planifié non exécuté n'a ni statut, ni Exécuté le, ni Durée, ni log. Il est donc affiché à la fin de la liste, sous « Non exécutés ».</li>
-<li>Nom d'un job : <code>IMPORT_&lt;objet&gt;</code>, <code>COLLECT_&lt;données&gt;</code> ou <code>MERGE_&lt;informations&gt;</code>, comme <code>IMPORT_FACTURES</code>.</li>
+<li>Nom d'un job : <code>IMPORT_&lt;objet&gt;</code>, <code>COLLECT_&lt;données&gt;</code> ou <code>MERGE_&lt;informations&gt;</code>, comme <code>IMPORT_FACTURES</code>. Celui d'un job généré se termine par une ville, comme <code>IMPORT_FACTURES_LYON</code>.</li>
 <li>Composant d'un log : <code>START_PROCESS</code>, <code>STOP_PROCESS</code>, <code>STEP_&lt;numéro&gt;</code>, <code>IMPORT_&lt;objet&gt;</code> ou <code>CHECK_&lt;objet&gt;</code>, comme <code>CHECK_ADRESSES</code>.</li>
 <li>Application d'un log : <code>ZEPHI</code>, <code>MOOR</code>, <code>FUNJOB</code> ou <code>SENTO</code>.</li>
 <li>Les 2 logs en erreur sont ceux du job en Erreur et du job Annulé.</li>

@@ -13,14 +13,25 @@ public sealed record LogCriteria
     /// <summary>Statuts proposés dans le filtre ; <c>null</c> signifie « Sans statut ».</summary>
     public static readonly IReadOnlyList<LogStatus?> AllStatuses = [.. Enum.GetValues<LogStatus>(), null];
 
-    /// <summary>Texte cherché dans le composant, l'application et le commentaire.</summary>
-    public string Text { get; init; } = "";
+    private readonly string[] _tokens = [];
+
+    /// <summary>Mots séparés par des espaces, tous cherchés dans l'application, le composant et le commentaire.</summary>
+    public string Text
+    {
+        get;
+        init
+        {
+            field = value;
+            _tokens = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        }
+    } = "";
+
     public IReadOnlyList<LogStatus?> Statuses { get; init; } = [];
     public DateOnly? From { get; init; }
     public DateOnly? To { get; init; }
 
     public bool IsMatch(LogItem log) =>
-        (IsTextMatch(log.NomComposant) || IsTextMatch(log.NomApplication) || IsTextMatch(log.Commentaire))
+        _tokens.All(token => Contains(log.NomApplication, token) || Contains(log.NomComposant, token) || Contains(log.Commentaire, token))
         && (Statuses.Count == 0 || Statuses.Contains(log.Statut))
         && IsPeriodMatch(log.DateTraitement);
 
@@ -72,10 +83,9 @@ public sealed record LogCriteria
         return query.ToString();
     }
 
-    private bool IsTextMatch(string value) =>
-        Text.Length == 0
-        || CultureInfo.InvariantCulture.CompareInfo.IndexOf(
-            value, Text, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+    private static bool Contains(string value, string token) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(
+            value, token, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     private bool IsPeriodMatch(DateTime date)
     {

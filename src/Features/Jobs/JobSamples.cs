@@ -2,10 +2,32 @@ using System.Globalization;
 
 namespace DataVerse.Features.Jobs;
 
-/// <summary>Jeu de données fictif décrit dans SPEC.md : 25 jobs sur 4 jours.</summary>
+/// <summary>Jeu de données fictif décrit dans SPEC.md : 50 jobs sur 7 jours, dont 25 écrits et 25 générés.</summary>
 internal static class JobSamples
 {
-    public static readonly IReadOnlyList<JobItem> All =
+    private static readonly (string Name, string Verb)[] Actions =
+        [("IMPORT", "Importe"), ("COLLECT", "Collecte"), ("MERGE", "Fusionne")];
+
+    private static readonly string[] Subjects =
+    [
+        "factures", "commandes", "livraisons", "stocks", "tarifs", "clients", "fournisseurs", "articles",
+        "ventes", "retours", "contrats", "paiements", "budgets", "inventaires", "colis", "transports",
+    ];
+
+    private static readonly string[] Cities =
+        ["Lyon", "Paris", "Lille", "Nantes", "Bordeaux", "Toulouse", "Marseille", "Rennes", "Strasbourg", "Dijon"];
+
+    /// <summary>Éléments générés par jour, répartis de minuit à la minute indiquée. Le 23/12/2026 s'arrête avant les derniers éléments écrits.</summary>
+    private static readonly (DateTime Day, int Count, int Minutes)[] GeneratedDays =
+    [
+        (new(2026, 12, 23), 2, 420),
+        (new(2026, 12, 20), 2, 1440),
+        (new(2026, 12, 19), 7, 1440),
+        (new(2026, 12, 18), 7, 1440),
+        (new(2026, 12, 17), 7, 1440),
+    ];
+
+    private static readonly IReadOnlyList<JobItem> Written =
     [
         // 23/12/2026 : 2 exécutés et 3 planifiés
         Executed(1, "IMPORT_TARIFS", "Importe les nouveaux tarifs des fournisseurs.", JobStatus.Running, "2026-12-23 08:30", "00:02:10", "2026-12-24 08:30"),
@@ -40,6 +62,40 @@ internal static class JobSamples
         Executed(24, "COLLECT_ADRESSES", null, JobStatus.Success, "2026-12-20 09:30", "00:05:18", null, isEnabled: false),
         Executed(25, "COLLECT_JOURNAUX", "Collecte les journaux techniques du mois.", JobStatus.Success, "2026-12-20 03:00", "00:00:59", "2026-12-27 03:00"),
     ];
+
+    // Déclarée après les champs qu'elle utilise : ils sont initialisés dans l'ordre du fichier.
+    public static readonly IReadOnlyList<JobItem> All = [.. Written, .. Generate()];
+
+    private static IEnumerable<JobItem> Generate()
+    {
+        var number = Written.Count;
+        foreach (var (day, count, minutes) in GeneratedDays)
+        {
+            for (var index = 0; index < count; index++)
+            {
+                number++;
+
+                // 7 n'a pas de diviseur commun avec les 480 combinaisons : chaque nom est unique.
+                var combination = number * 7 % (Actions.Length * Subjects.Length * Cities.Length);
+                var (action, verb) = Actions[combination % Actions.Length];
+                var subject = Subjects[combination / Actions.Length % Subjects.Length];
+                var city = Cities[combination / (Actions.Length * Subjects.Length)];
+                var runDate = day.AddMinutes(minutes * index / count + number % 5);
+                yield return new JobItem
+                {
+                    Id = CreateId(number),
+                    Name = $"{action}_{subject}_{city}".ToUpperInvariant(),
+                    Description = $"{verb} les {subject} de {city}.",
+                    IsEnabled = true,
+                    LastStatus = JobStatus.Success,
+                    LastRunDate = runDate,
+                    LastRunDuration = TimeSpan.FromSeconds(5 + number * 37 % 600),
+                    // Chaque jour ou chaque semaine, toujours après le dernier job exécuté.
+                    NextRunDate = runDate.AddDays(day == GeneratedDays[0].Day ? 1 : 7),
+                };
+            }
+        }
+    }
 
     private static JobItem Executed(int number, string name, string? description, JobStatus status,
         string lastRunDate, string duration, string? nextRunDate, bool isEnabled = true) => new()

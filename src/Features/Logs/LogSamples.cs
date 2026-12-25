@@ -2,10 +2,27 @@ using System.Globalization;
 
 namespace DataVerse.Features.Logs;
 
-/// <summary>Jeu de données fictif décrit dans SPEC.md : 25 logs sur 4 jours.</summary>
+/// <summary>Jeu de données fictif décrit dans SPEC.md : 500 logs sur 7 jours, dont 25 écrits et 475 générés.</summary>
 internal static class LogSamples
 {
-    public static readonly IReadOnlyList<LogItem> All =
+    private static readonly string[] Applications = ["ZEPHI", "MOOR", "FUNJOB", "SENTO"];
+
+    private static readonly string[] Subjects =
+        ["factures", "commandes", "livraisons", "stocks", "tarifs", "clients", "articles", "ventes", "retours"];
+
+    /// <summary>Éléments générés par jour, répartis de minuit à la minute indiquée. Le 23/12/2026 s'arrête avant les derniers éléments écrits.</summary>
+    private static readonly (DateTime Day, int Count, int Minutes)[] GeneratedDays =
+    [
+        (new(2026, 12, 23), 66, 420),
+        (new(2026, 12, 22), 64, 1440),
+        (new(2026, 12, 21), 63, 1440),
+        (new(2026, 12, 20), 66, 1440),
+        (new(2026, 12, 19), 72, 1440),
+        (new(2026, 12, 18), 72, 1440),
+        (new(2026, 12, 17), 72, 1440),
+    ];
+
+    private static readonly IReadOnlyList<LogItem> Written =
     [
         // 23/12/2026
         Create(125, "ZEPHI", "STEP_1", "2026-12-23 08:32", LogStatus.Success, "1 204 tarifs lus.\nImport en cours."),
@@ -40,6 +57,54 @@ internal static class LogSamples
         Create(102, "MOOR", "CHECK_ADRESSES", "2026-12-20 09:35", LogStatus.Success, "Toutes les adresses sont valides."),
         Create(101, "ZEPHI", "STOP_PROCESS", "2026-12-20 03:00", LogStatus.Success, "COLLECT_JOURNAUX terminé."),
     ];
+
+    // Déclarée après les champs qu'elle utilise : ils sont initialisés dans l'ordre du fichier.
+    public static readonly IReadOnlyList<LogItem> All = [.. Written, .. Generate()];
+
+    private static IEnumerable<LogItem> Generate()
+    {
+        var code = Written.Max(log => log.CodeExecution);
+        foreach (var (day, count, minutes) in GeneratedDays)
+        {
+            for (var index = 0; index < count; index++)
+            {
+                code++;
+                var subject = Subjects[code % Subjects.Length];
+                var name = subject.ToUpperInvariant();
+                var quantity = 10 + code * 37 % 900;
+                var (component, comment) = (code % 5) switch
+                {
+                    0 => ("START_PROCESS", $"COLLECT_{name} démarré."),
+                    1 => ($"STEP_{1 + code % 3}", $"{quantity} {subject} à traiter."),
+                    2 => ($"IMPORT_{name}", $"Import des {subject} terminé.\nLignes importées : {quantity}."),
+                    3 => ($"CHECK_{name}", $"Contrôle des {subject} terminé.\nLignes vérifiées : {quantity}."),
+                    _ => ("STOP_PROCESS", $"COLLECT_{name} terminé.\nLignes collectées : {quantity}."),
+                };
+
+                LogStatus? status = LogStatus.Success;
+                if (code % 24 == 0)
+                {
+                    status = LogStatus.Warning;
+                    comment = $"{comment}\nTraitement plus long que prévu.";
+                }
+                else if (code % 24 == 12)
+                {
+                    status = null;
+                    comment = "Aucun statut transmis par le composant.";
+                }
+
+                yield return new LogItem
+                {
+                    CodeExecution = code,
+                    NomApplication = Applications[code * 7 / 5 % Applications.Length],
+                    NomComposant = component,
+                    DateTraitement = day.AddMinutes(minutes * index / count + code % 5),
+                    Statut = status,
+                    Commentaire = comment,
+                };
+            }
+        }
+    }
 
     private static LogItem Create(int code, string application, string component, string date, LogStatus? status, string comment) => new()
     {
