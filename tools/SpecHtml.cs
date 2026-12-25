@@ -4,6 +4,7 @@
 using System.Text;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
+using Markdig.Extensions.Tables;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -14,6 +15,12 @@ var pipeline = new MarkdownPipelineBuilder()
     .DisableHtml()
     .Build();
 var document = Markdown.Parse(File.ReadAllText("SPEC.md"), pipeline);
+
+// Pour le CSS : la dernière colonne des tableaux prend le reste de la largeur.
+foreach (var table in document.Descendants<Table>())
+{
+    table.GetAttributes().AddProperty("style", $"--other-columns: {((TableRow)table[0]).Count - 1}");
+}
 
 var contents = new StringBuilder();
 foreach (var heading in document.Descendants<HeadingBlock>().Where(heading => heading.Level is 2 or 3))
@@ -48,8 +55,10 @@ var html = $$"""
     code { padding: 1px 5px; background: var(--surface); border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
     pre { padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
     pre code { padding: 0; line-height: 1.2; overflow-wrap: normal; }
-    table { display: block; overflow-x: auto; border-collapse: collapse; }
-    th, td { padding: 6px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    /* Grille : les traits sont le fond du tableau, visible entre les cellules */
+    table { display: grid; grid-template-columns: repeat(var(--other-columns), fit-content(40%)) minmax(160px, 1fr); gap: 1px; overflow-x: auto; background: var(--border); border: 1px solid var(--border); }
+    thead, tbody, tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; }
+    th, td { padding: 6px 12px; background: var(--background); text-align: left; }
     th { background: var(--surface); }
     @media (width < 900px) { body { display: block; } nav { position: static; height: auto; max-height: 40vh; } main { padding: 16px; } }
     @media print { :root { color-scheme: light; --background: #fff; --surface: #f4f4f4; --border: #ccc; --text: #000; --muted: #555; --accent: #1f5fbf; } body { display: block; } nav { display: none; } }

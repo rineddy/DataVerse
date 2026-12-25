@@ -24,8 +24,10 @@ li { margin: 4px 0; }
 code { padding: 1px 5px; background: var(--surface); border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
 pre { padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 pre code { padding: 0; line-height: 1.2; overflow-wrap: normal; }
-table { display: block; overflow-x: auto; border-collapse: collapse; }
-th, td { padding: 6px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+/* Grille : les traits sont le fond du tableau, visible entre les cellules */
+table { display: grid; grid-template-columns: repeat(var(--other-columns), fit-content(40%)) minmax(160px, 1fr); gap: 1px; overflow-x: auto; background: var(--border); border: 1px solid var(--border); }
+thead, tbody, tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; }
+th, td { padding: 6px 12px; background: var(--background); text-align: left; }
 th { background: var(--surface); }
 @media (width < 900px) { body { display: block; } nav { position: static; height: auto; max-height: 40vh; } main { padding: 16px; } }
 @media print { :root { color-scheme: light; --background: #fff; --surface: #f4f4f4; --border: #ccc; --text: #000; --muted: #555; --accent: #1f5fbf; } body { display: block; } nav { display: none; } }
@@ -82,7 +84,7 @@ th { background: var(--surface); }
 </ul>
 <h2 id="interface">Interface</h2>
 <p>La page est découpée en 3 colonnes, ou 2 sans sélection :</p>
-<table>
+<table style="--other-columns: 1">
 <thead>
 <tr>
 <th>Colonne</th>
@@ -114,7 +116,7 @@ th { background: var(--surface); }
 <li>En fin de défilement, la dernière section est entière, avec sa date en haut du tableau. Le vide en dessous vaut la hauteur de la zone moins celle de la section : il n'y en a pas si la section est plus haute que la zone.</li>
 </ul>
 <h3 id="quand-la-page-change-de-taille">Quand la page change de taille</h3>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Taille</th>
@@ -172,7 +174,7 @@ th { background: var(--surface); }
 </table>
 <p>Les modifications se cumulent : la Taille-S reprend celles de la Taille-M.</p>
 <h2 id="écrans">Écrans</h2>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Écran</th>
@@ -205,7 +207,7 @@ th { background: var(--surface); }
 </table>
 <h3 id="titre-des-pages">Titre des pages</h3>
 <p>Le titre affiché dans l'onglet du navigateur suit le format <code>&lt;Vue&gt; - DataVerse</code>.</p>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Page</th>
@@ -397,7 +399,7 @@ th { background: var(--surface); }
 <li><strong>Fermer :</strong> ferme le détail et revient à la liste, sans sélection : le DetailPanel disparaît. Les critères de filtrage restent.</li>
 </ul>
 <h3 id="cas-à-prévoir">Cas à prévoir</h3>
-<table>
+<table style="--other-columns: 1">
 <thead>
 <tr>
 <th>Cas</th>
@@ -427,7 +429,7 @@ th { background: var(--surface); }
 <h2 id="présentation">Présentation</h2>
 <h3 id="palette-de-couleurs">Palette de couleurs</h3>
 <p>L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes <em>(provisoire)</em>.</p>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Rôle</th>
@@ -543,7 +545,7 @@ th { background: var(--surface); }
 <li><strong>Couleur :</strong> celle du texte ou du statut (<code>currentColor</code>).</li>
 <li><strong>Animation :</strong> seule <code>Spinner</code> est animée, avec <code>Spin</code> (voir « Animations »).</li>
 </ul>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Nom</th>
@@ -673,7 +675,7 @@ th { background: var(--surface); }
 ................   ................   ................
 </code></pre>
 <h3 id="animations">Animations</h3>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Nom</th>
@@ -706,7 +708,7 @@ th { background: var(--surface); }
 </table>
 <p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. Avec <code>Appear</code> et <code>Disappear</code>, la zone apparaît et disparaît d'un coup, sans glisser.</p>
 <h3 id="formatage-des-dates">Formatage des dates</h3>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Nom</th>
@@ -743,7 +745,7 @@ th { background: var(--surface); }
 </tbody>
 </table>
 <h3 id="formatage-des-durées">Formatage des durées</h3>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Nom</th>
@@ -766,7 +768,7 @@ th { background: var(--surface); }
 </table>
 <p><code>Humanized</code> affiche les deux plus grandes unités, sans celles à zéro : <code>2H</code> et non <code>2H 0min</code>. Les secondes sont ignorées à partir d'une heure.</p>
 <h3 id="formatage-des-textes">Formatage des textes</h3>
-<table>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Font</th>
@@ -826,7 +828,7 @@ th { background: var(--surface); }
 </ul>
 <h3 id="modèles-de-données">Modèles de données</h3>
 <p><code>JobItem</code> : un job SQL Server Agent qui lance un package SSIS. Tri par <code>LastRunDate</code> décroissante, les jobs sans date à la fin, puis par <code>Name</code>.</p>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Champ</th>
@@ -887,7 +889,7 @@ th { background: var(--surface); }
 </tbody>
 </table>
 <p><code>LogItem</code> : la trace d'un composant lors d'une exécution. Tri par <code>DateTraitement</code> décroissante.</p>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Champ</th>
@@ -937,7 +939,7 @@ th { background: var(--surface); }
 </table>
 <h3 id="jeux-de-données">Jeux de données</h3>
 <p>Données fictives pour la maquette, en attendant les vraies sources.</p>
-<table>
+<table style="--other-columns: 4">
 <thead>
 <tr>
 <th>Jeu</th>
@@ -978,7 +980,7 @@ th { background: var(--surface); }
 </ul>
 <h3 id="énumérations-et-constantes">Énumérations et constantes</h3>
 <p><code>JobStatus</code> :</p>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Valeur</th>
@@ -1027,7 +1029,7 @@ th { background: var(--surface); }
 </tbody>
 </table>
 <p><code>LogStatus</code> :</p>
-<table>
+<table style="--other-columns: 3">
 <thead>
 <tr>
 <th>Valeur</th>
@@ -1071,7 +1073,7 @@ th { background: var(--surface); }
 <li>Donner aux collègues l'adresse « Sur le réseau » affichée dans la console. Windows peut demander d'autoriser l'accès dans le pare-feu.</li>
 </ol>
 <p>Fermer la console arrête l'application pour tout le monde.</p>
-<table>
+<table style="--other-columns: 1">
 <thead>
 <tr>
 <th>Option</th>

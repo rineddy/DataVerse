@@ -8,9 +8,20 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 
 - Lire `SPEC.md` avant toute évolution fonctionnelle.
 - Quand le comportement attendu change, mettre à jour `SPEC.md` d'abord, puis le code.
-- `SPEC.html` est généré à partir de `SPEC.md` : ne pas le modifier. Le hook de `.claude/settings.json` le régénère après chaque action de Claude Code si `SPEC.md` a changé. Après une modification faite sans Claude Code : `dotnet run --file tools/SpecHtml.cs`.
 - Si le code et la spécification se contredisent, le signaler à l'utilisateur au lieu de choisir.
 - Ne pas trancher seul un point *(provisoire)* ou listé dans « À décider » : poser la question.
+
+### Générer la version HTML
+
+`SPEC.html` est généré à partir de `SPEC.md` par `tools/SpecHtml.cs` : ne pas le modifier.
+
+- **Commande :** `dotnet run --file tools/SpecHtml.cs`, depuis la racine du dépôt.
+- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` a changé.
+- **À la main :** après une modification de `SPEC.md` faite sans Claude Code, ou après une modification de `tools/SpecHtml.cs`, que le hook ne détecte pas.
+- **Mise en page :** elle se change dans `tools/SpecHtml.cs`, en respectant ces règles :
+  - La page prend toute la largeur de la fenêtre.
+  - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
+  - La dernière colonne des tableaux prend le reste de la largeur.
 
 ## Commandes
 
