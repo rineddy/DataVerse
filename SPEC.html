@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<!-- Généré à partir de SPEC.md par tools/SpecHtml.cs : ne pas modifier. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spécification - DataVerse</title>
+<style>
+:root { color-scheme: dark; --background: #121212; --surface: #1b1d20; --border: #3a3d42; --text: #ffffff; --muted: #a0a6b0; --accent: #8ab8ff; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { display: grid; grid-template-columns: 280px minmax(0, 1fr); margin: 0; background: var(--background); color: var(--text); font: 16px/1.6 "Segoe UI", sans-serif; }
+nav { position: sticky; top: 0; height: 100vh; padding: 20px 12px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); }
+nav a { display: block; padding: 3px 12px; border-radius: 6px; text-decoration: none; }
+nav a:hover { background: var(--border); }
+nav .level-2 { margin-top: 8px; font-weight: 600; }
+nav .level-3 { padding-left: 28px; color: var(--muted); }
+main { width: 100%; max-width: 1100px; padding: 24px 40px 80px; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { line-height: 1.3; }
+h2 { margin-top: 48px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { margin-top: 32px; }
+li { margin: 4px 0; }
+code { padding: 1px 5px; background: var(--surface); border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+pre { padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+pre code { padding: 0; line-height: 1.2; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: 6px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--surface); }
+@media (width < 900px) { body { display: block; } nav { position: static; height: auto; max-height: 40vh; } main { padding: 16px; } }
+@media print { :root { color-scheme: light; --background: #fff; --surface: #f4f4f4; --border: #ccc; --text: #000; --muted: #555; --accent: #1f5fbf; } body { display: block; } nav { display: none; } }
+</style>
+</head>
+<body>
+<nav aria-label="Sommaire">
+<a class="level-2" href="#objectif">Objectif</a>
+<a class="level-2" href="#exigences-générales">Exigences générales</a>
+<a class="level-2" href="#interface">Interface</a>
+<a class="level-3" href="#quand-la-page-change-de-taille">Quand la page change de taille</a>
+<a class="level-2" href="#écrans">Écrans</a>
+<a class="level-3" href="#titre-des-pages">Titre des pages</a>
+<a class="level-3" href="#jobs-ssis">Jobs SSIS</a>
+<a class="level-3" href="#détail-du-job">Détail du Job</a>
+<a class="level-3" href="#logs-applicatifs">Logs applicatifs</a>
+<a class="level-3" href="#détail-du-log">Détail du Log</a>
+<a class="level-3" href="#règles-communes">Règles communes</a>
+<a class="level-3" href="#cas-à-prévoir">Cas à prévoir</a>
+<a class="level-2" href="#présentation">Présentation</a>
+<a class="level-3" href="#palette-de-couleurs">Palette de couleurs</a>
+<a class="level-3" href="#icônes-svg">Icônes SVG</a>
+<a class="level-3" href="#formatage-des-dates">Formatage des dates</a>
+<a class="level-3" href="#formatage-des-durées">Formatage des durées</a>
+<a class="level-3" href="#formatage-des-textes">Formatage des textes</a>
+<a class="level-2" href="#fonctionnalités">Fonctionnalités</a>
+<a class="level-3" href="#consultation-des-jobs">Consultation des jobs</a>
+<a class="level-3" href="#consultation-des-logs">Consultation des logs</a>
+<a class="level-2" href="#données">Données</a>
+<a class="level-3" href="#sources">Sources</a>
+<a class="level-3" href="#cache">Cache</a>
+<a class="level-3" href="#modèles-de-données">Modèles de données</a>
+<a class="level-3" href="#jeux-de-données">Jeux de données</a>
+<a class="level-3" href="#énumérations-et-constantes">Énumérations et constantes</a>
+<a class="level-2" href="#utilisation">Utilisation</a>
+<a class="level-3" href="#sauvegarde-et-mise-à-jour">Sauvegarde et mise à jour</a>
+<a class="level-3" href="#sécurité">Sécurité</a>
+<a class="level-2" href="#état-actuel">État actuel</a>
+<a class="level-2" href="#à-décider">À décider</a>
+</nav>
+<main>
+<h1 id="dataverse">DataVerse</h1>
+<p>Ce document est la <strong>spécification</strong> de l'application : il décrit ce qu'elle doit faire. Les choix techniques et les règles de code sont dans <code>CLAUDE.md</code>.</p>
+<p>Les éléments marqués <em>(provisoire)</em> sont des hypothèses à confirmer.</p>
+<h2 id="objectif">Objectif</h2>
+<p>Consulter les jobs SQL Server Agent, qui lancent des packages SSIS, et leurs logs depuis un navigateur, sur le réseau interne de l'entreprise <em>(provisoire)</em>.</p>
+<h2 id="exigences-générales">Exigences générales</h2>
+<ul>
+<li>L'application est livrée en <strong>un seul exe</strong> pour Windows 64 bits, sans rien d'autre à installer.</li>
+<li>Un double-clic démarre le serveur dans une console et ouvre la page dans le navigateur, sauf si un onglet est déjà ouvert sur ce PC : il se reconnecte alors tout seul.</li>
+<li>Elle tourne sur un seul PC ; les collègues y accèdent par le réseau avec leur navigateur.</li>
+<li>L'interface est en français.</li>
+</ul>
+<h2 id="interface">Interface</h2>
+<p>La page est découpée en 3 colonnes :</p>
+<table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SideBar</td>
+<td>Navigation vers les vues Jobs SSIS et Logs applicatifs ; chaque lien est précédé de son icône, la vue active est mise en évidence</td>
+</tr>
+<tr>
+<td>MainPanel</td>
+<td>La liste de la vue choisie</td>
+</tr>
+<tr>
+<td>DetailPanel</td>
+<td>Le détail de l'élément sélectionné, ou une invitation à en choisir un</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>L'application s'ouvre sur la vue Jobs SSIS.</li>
+<li>Un clic n'importe où sur une ligne affiche son détail.</li>
+<li>Quand une ligne est sélectionnée, les touches Haut et Bas sélectionnent la ligne précédente ou suivante, d'une section à l'autre, et affichent son détail. La liste défile si besoin pour montrer la ligne. En haut et en bas de la liste, la sélection ne bouge plus. Le bouton Précédent du navigateur ne repasse pas par les lignes parcourues ainsi. Après un clic dans le détail, il faut cliquer sur une ligne pour reprendre la navigation.</li>
+<li>Chaque vue et chaque élément ont leur propre adresse (<code>/jobs</code>, <code>/jobs/&lt;Id&gt;</code>, <code>/logs/&lt;Code&gt;</code>), que l'on peut partager. Le bouton Précédent du navigateur fonctionne.</li>
+<li>Dans une liste, seul le contenu du tableau défile : le titre reste visible. Le défilement s'arrête au début d'une ligne.</li>
+<li>La date de section reste visible en haut du tableau tant qu'une ligne de ce jour est affichée.</li>
+<li>En fin de défilement, la dernière section est entière, avec sa date en haut du tableau. Le vide en dessous vaut la hauteur de la zone moins celle de la section : il n'y en a pas si la section est plus haute que la zone.</li>
+</ul>
+<h3 id="quand-la-page-change-de-taille">Quand la page change de taille</h3>
+<table>
+<thead>
+<tr>
+<th>Taille</th>
+<th>Conditions</th>
+<th>Modifications</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Taille-L</strong></td>
+<td>largeur ≥ 1400 px</td>
+<td><strong>DetailPanel :</strong> il fait 450 px de large.</td>
+</tr>
+<tr>
+<td><strong>Taille-M</strong></td>
+<td>largeur &lt; 1400 px</td>
+<td><strong>SideBar :</strong> elle passe au-dessus des deux autres colonnes, sur toute la largeur. Elle tient sur une seule ligne compacte, avec le nom de l'application puis les liens. Si la largeur ne suffit pas, cette ligne défile horizontalement.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Colonne Planifié :</strong> dans la liste des jobs, elle passe en dessous du nom.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Colonne Durée :</strong> dans la liste des jobs, elle passe en dessous de Exécuté le, alignée à droite comme l'heure.</td>
+</tr>
+<tr>
+<td><strong>Taille-S</strong></td>
+<td>largeur &lt; 1100 px</td>
+<td><strong>Colonnes :</strong> elles s'empilent sur toute la largeur, dans l'ordre SideBar, MainPanel, DetailPanel.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Détail ouvert :</strong> le DetailPanel reste sous la liste. Il occupe au plus la moitié de la hauteur de la page, et défile si son contenu est plus haut.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Colonnes du détail :</strong> le détail est réparti en 2 colonnes de même largeur, séparées par un trait vertical. Description (Détail du Job) ou Commentaire (Détail du Log) passe dans la colonne de droite, sans la barre horizontale qui précède. Le titre reste au-dessus et Fermer en dessous.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Sans sélection :</strong> l'invitation à choisir un élément est sous la liste.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Séparations :</strong> les traits entre les colonnes deviennent horizontaux.</td>
+</tr>
+</tbody>
+</table>
+<p>Les modifications se cumulent : la Taille-S reprend celles de la Taille-M.</p>
+<h2 id="écrans">Écrans</h2>
+<table>
+<thead>
+<tr>
+<th>Écran</th>
+<th>Adresse</th>
+<th>Colonne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs SSIS (accueil)</td>
+<td><code>/jobs</code></td>
+<td>MainPanel</td>
+</tr>
+<tr>
+<td>Détail du Job</td>
+<td><code>/jobs/&lt;Id&gt;</code></td>
+<td>DetailPanel, à côté de la liste</td>
+</tr>
+<tr>
+<td>Logs applicatifs</td>
+<td><code>/logs</code></td>
+<td>MainPanel</td>
+</tr>
+<tr>
+<td>Détail du Log</td>
+<td><code>/logs/&lt;Code&gt;</code></td>
+<td>DetailPanel, à côté de la liste</td>
+</tr>
+</tbody>
+</table>
+<h3 id="titre-des-pages">Titre des pages</h3>
+<p>Le titre affiché dans l'onglet du navigateur suit le format <code>&lt;Vue&gt; - DataVerse</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Adresse</th>
+<th>Titre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs SSIS</td>
+<td><code>/jobs</code>, <code>/jobs/&lt;Id&gt;</code></td>
+<td><code>Jobs SSIS - DataVerse</code></td>
+</tr>
+<tr>
+<td>Logs applicatifs</td>
+<td><code>/logs</code>, <code>/logs/&lt;Code&gt;</code></td>
+<td><code>Logs applicatifs - DataVerse</code></td>
+</tr>
+<tr>
+<td>Adresse inconnue</td>
+<td>toutes les autres</td>
+<td><code>Page introuvable - DataVerse</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le titre reste celui de la vue quand un détail est ouvert.</p>
+<h3 id="jobs-ssis">Jobs SSIS</h3>
+<ul>
+<li><strong>Titre :</strong> « Jobs SSIS », précédé de l'icône <code>Jobs</code>, dans la couleur et à la taille du titre.</li>
+<li><strong>Synchro :</strong> un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). Les critères et le job sélectionné sont conservés. Il est désactivé pendant un chargement.
+<ul>
+<li><strong>Texte :</strong> l'heure de la dernière synchro, l'icône <code>Sync</code>, puis « Synchro » : <code>14:32 ⟳ Synchro</code>.</li>
+<li><strong>Heure :</strong> au format <code>Horaire</code>, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : <code>-</code>. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.</li>
+</ul>
+</li>
+<li><strong>Critères de filtrage :</strong> sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
+<ul>
+<li><strong>Nom :</strong> le nom contient le texte saisi dans le champ « Nom du job », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.</li>
+<li><strong>Statut :</strong> un bouton par statut, plus un pour « Sans statut », avec la même icône ou le même tiret que dans la liste et le libellé au survol. <code>Spinner</code> n'y tourne pas. Un clic, Entrée ou Espace active ou désactive le bouton. Plusieurs choix possibles : le job a l'un des statuts choisis.</li>
+<li><strong>Période d'exécution :</strong> un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Exécuté le. Les jobs non exécutés sont alors masqués. Voir « Calendrier de la période ».</li>
+<li><strong>Adresse :</strong> les critères y sont écrits (<code>/jobs?name=import&amp;status=error&amp;status=canceled&amp;from=2026-12-21&amp;to=2026-12-22</code>, et <code>status=none</code> sans statut). Ils restent quand on ouvre, change ou ferme un détail. Une valeur incorrecte est ignorée. Le lien Jobs SSIS de la SideBar les efface. Le bouton Précédent ne repasse pas par chaque changement de critère.</li>
+<li><strong>Aucun résultat :</strong> « Aucun job ne correspond aux critères. »</li>
+<li><strong>Job sélectionné masqué par un critère :</strong> son détail reste ouvert.</li>
+</ul>
+</li>
+<li><strong>Colonnes</strong> <em>(provisoire)</em> : Exécuté le, Durée, Nom, Planifié. Le tableau n'a pas de ligne d'en-tête.</li>
+<li><strong>Sections :</strong> les jobs d'un même jour sont précédés d'une ligne avec la date d'exécution, au format <code>Jour</code>. Les jobs sans date sont sous « Non exécutés », à la fin.</li>
+<li><strong>Exécuté le :</strong> au format <code>Horaire</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Job.</li>
+<li><strong>Durée :</strong> au format <code>Humanized</code>, précédée de l'icône <code>Chrono</code> et alignée à gauche, dans une colonne à la largeur de son contenu. En Taille-M et en Taille-S, elle passe en dessous de Exécuté le. Sans durée : la cellule est vide.</li>
+<li><strong>Nom :</strong> dans une colonne à la largeur de son contenu, sans retour à la ligne. Planifié occupe le reste, ou passe en dessous du nom en Taille-M et en Taille-S.</li>
+<li><strong>Planifié :</strong> au format <code>Date</code>, précédé de l'icône <code>Calendar</code>. Si la place manque, la date est tronquée et se termine par « … ». Sans date : <code>-</code>, sans icône.</li>
+<li><strong>Statut :</strong> pas de colonne. Son icône, dans sa couleur, précède le nom. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret <code>-</code> en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les noms restent alignés.</li>
+<li><strong>Clic sur une ligne :</strong> ouvre le Détail du Job.</li>
+<li><strong>Sans sélection :</strong> le DetailPanel affiche « Sélectionnez un job. »</li>
+</ul>
+<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
+│ DataVerse          │ Jobs SSIS                                              │ Sélectionnez un job.       │
+│                    │ [14:32 ⟳ Synchro] │ [Nom du job] [◌][✓][✗][◌][□][-]    │                            │
+│                    │                   │ [Période d'exécution]              │                            │
+│ [Jobs SSIS]        │   2026-12-23                                           │                            │
+│  Logs applicatifs  │        08:30  2min 10s  ◌ IMPORT_TARIFS          12-24 │                            │
+│                    │   2026-12-22                                           │                            │
+│                    │        22:00  4min 27s  ✓ COLLECT_ECRITURES      12-29 │                            │
+│                    │        20:30  35s       ✗ IMPORT_FACTURES        12-29 │                            │
+│                    │ Non exécutés                                           │                            │
+│                    │            -            - MERGE_STOCKS           12-23 │                            │
+└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+</code></pre>
+<h4 id="calendrier-de-la-période">Calendrier de la période</h4>
+<p>Il est identique dans les filtres des jobs et des logs, sauf le libellé sans période : « Période d'exécution » ou « Période du log ».</p>
+<ul>
+<li><strong>Bouton :</strong> l'icône <code>Calendar</code>, puis la période au format <code>Période</code>, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».</li>
+<li><strong>Ouverture :</strong> sous le bouton, par-dessus la page, sur le mois du premier jour de la période, ou à défaut du dernier. Sans période : le mois en cours.</li>
+<li><strong>Contenu :</strong> un seul mois, semaines du lundi au dimanche, avec <code>‹</code> et <code>›</code> pour changer de mois. Le jour actuel est encadré.</li>
+<li><strong>Choix :</strong> le premier clic choisit le premier jour, et la liste montre aussitôt les éléments depuis ce jour. Le second clic choisit le dernier jour et ferme le calendrier. Si le second jour est avant le premier, ils sont échangés ; deux clics sur le même jour ne gardent que lui. Quand la période est complète, un nouveau clic en commence une autre.</li>
+<li><strong>Raccourcis :</strong> « Aujourd'hui », « 7 derniers jours » (aujourd'hui compris), « Ce mois-ci » (du 1er à aujourd'hui) et « Effacer ». Chacun s'applique et ferme le calendrier.</li>
+<li><strong>Clavier :</strong> les flèches passent d'un jour ou d'une semaine à l'autre, y compris d'un mois à l'autre. Entrée ou Espace choisit le jour.</li>
+<li><strong>Fermeture :</strong> Échap ou un clic à côté ferme le calendrier et garde les choix déjà faits.</li>
+</ul>
+<pre><code class="language-text">[ 2026-12-21 – 2026-12-22    ]
+┌────────────────────────────┐
+│ ‹      décembre 2026     › │
+│  L   M   M   J   V   S   D │
+│      1   2   3   4   5   6 │
+│  7   8   9  10  11  12  13 │
+│ 14  15  16  17  18  19  20 │
+│[21][22] 23  24  25  26  27 │
+│ 28  29  30  31             │
+│                            │
+│ Aujourd'hui  7 derniers j. │
+│ Ce mois-ci   Effacer       │
+└────────────────────────────┘
+</code></pre>
+<h3 id="détail-du-job">Détail du Job</h3>
+<ul>
+<li><strong>Titre :</strong> « Détail du Job », identique pour tous les jobs.</li>
+<li><strong>Champs, dans l'ordre :</strong> Id, Nom, Actif, Exécuté le, Durée, Statut, Planifié, puis Description avec la valeur sous le libellé.</li>
+<li><strong>Icônes :</strong> devant la valeur, <code>Jobs</code> pour Exécuté le, <code>Chrono</code> pour Durée, <code>Calendar</code> pour Planifié, et l'icône du statut, dans sa couleur, pour Statut. Sans date, sans durée ou sans statut : <code>-</code>, sans icône ni libellé.</li>
+<li><strong>Séparations :</strong> une barre horizontale avant Exécuté le, avant Planifié et avant Description.</li>
+<li>La ligne du job reste mise en évidence dans la liste.</li>
+<li><strong>Job inexistant :</strong> « Ce job n'existe pas. »</li>
+</ul>
+<pre><code class="language-text">┌────────────────────────────────────────────────┐
+│ Détail du Job                                  │
+│                                                │
+│ Id            5f0c1a52-0000-4000-8000-…        │
+│ Nom           IMPORT_COMMANDES                 │
+│ Actif         Oui                              │
+│ ────────────────────────────────────────────── │
+│ Exécuté le    2026-12-23 01:00                 │
+│ Durée         00:00:12                         │
+│ Statut        ✗ Erreur                         │
+│ ────────────────────────────────────────────── │
+│ Planifié      2026-12-24 01:00                 │
+│ ────────────────────────────────────────────── │
+│ Description                                    │
+│ Importe les commandes du jour.                 │
+│                                                │
+│ Fermer                                         │
+└────────────────────────────────────────────────┘
+</code></pre>
+<h3 id="logs-applicatifs">Logs applicatifs</h3>
+<ul>
+<li><strong>Titre :</strong> « Logs applicatifs », précédé de l'icône <code>Logs</code>, dans la couleur et à la taille du titre.</li>
+<li><strong>Synchro :</strong> le même bouton que dans Jobs SSIS, à la même place et avec les mêmes règles. Il relit les logs ; son heure est celle de la dernière synchro des logs affichés.</li>
+<li><strong>Critères de filtrage :</strong> sous le titre, sur une ou plusieurs lignes selon la place. Un log est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
+<ul>
+<li><strong>App ou Composant ou Commentaire :</strong> le composant, l'application ou le commentaire contient le texte saisi dans le champ « App ou Composant ou Commentaire », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.</li>
+<li><strong>Statut :</strong> un bouton par statut, plus un pour « Sans statut », avec les mêmes règles que dans le filtre des jobs.</li>
+<li><strong>Période du log :</strong> un bouton ouvre un calendrier pour choisir le premier et le dernier jour, compris, sur Date. Voir « Calendrier de la période ».</li>
+<li><strong>Adresse :</strong> les critères y sont écrits (<code>/logs?text=montant&amp;status=error&amp;status=warning&amp;from=2026-12-21&amp;to=2026-12-22</code>, et <code>status=none</code> sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.</li>
+<li><strong>Aucun résultat :</strong> « Aucun log ne correspond aux critères. »</li>
+<li><strong>Log sélectionné masqué par un critère :</strong> son détail reste ouvert.</li>
+</ul>
+</li>
+<li><strong>Colonnes</strong> <em>(provisoire)</em> : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.</li>
+<li><strong>Sections :</strong> les logs d'un même jour sont précédés d'une ligne avec la date, au format <code>Jour</code>.</li>
+<li><strong>Date :</strong> au format <code>Horaire</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.</li>
+<li><strong>Composant :</strong> dans une colonne à la largeur de son contenu, sans retour à la ligne.</li>
+<li><strong>Commentaire :</strong> dans la couleur <code>MutedText</code>. Il occupe toute la place restante, sur une seule ligne. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.</li>
+<li><strong>Application :</strong> en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.</li>
+<li><strong>Statut :</strong> pas de colonne. Son icône, dans sa couleur, précède le nom du composant. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret <code>-</code> en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les composants restent alignés.</li>
+<li><strong>Clic sur une ligne :</strong> ouvre le Détail du Log.</li>
+<li><strong>Sans sélection :</strong> le DetailPanel affiche « Sélectionnez une entrée. »</li>
+</ul>
+<pre><code class="language-text">┌────────────────────┬────────────────────────────────────────────────────────┬────────────────────────────┐
+│ DataVerse          │ Logs applicatifs                                       │ Sélectionnez une entrée.   │
+│                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │                            │
+│                    │                   │ [✓][▲][✗][-] [Période du log]      │                            │
+│  Jobs SSIS         │   2026-12-22                                           │                            │
+│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │                            │
+│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │                            │
+│                    │   2026-12-21                                           │                            │
+│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │                            │
+└────────────────────┴────────────────────────────────────────────────────────┴────────────────────────────┘
+</code></pre>
+<h3 id="détail-du-log">Détail du Log</h3>
+<ul>
+<li><strong>Titre :</strong> « Détail du Log », identique pour tous les logs.</li>
+<li><strong>Champs, dans l'ordre :</strong> Code, Application, Composant, Date, Statut, puis Commentaire avec la valeur sous le libellé.</li>
+<li><strong>Icônes :</strong> celle du statut, dans sa couleur, devant sa valeur. Sans statut : <code>-</code>, sans icône ni libellé.</li>
+<li><strong>Séparations :</strong> une barre horizontale avant Date et avant Commentaire.</li>
+<li>Le commentaire est affiché en entier, avec ses retours à la ligne.</li>
+<li>La ligne du log reste mise en évidence dans la liste.</li>
+<li><strong>Log inexistant :</strong> « Cette entrée n'existe pas. »</li>
+</ul>
+<pre><code class="language-text">┌────────────────────────────────────────────────┐
+│ Détail du Log                                  │
+│                                                │
+│ Code          102                              │
+│ Application   SENTO                            │
+│ Composant     IMPORT_COMMANDES                 │
+│ ────────────────────────────────────────────── │
+│ Date          2026-12-23 01:00                 │
+│ Statut        ✗ Erreur                         │
+│ ────────────────────────────────────────────── │
+│ Commentaire                                    │
+│ Colonne « Montant » absente.                   │
+│ Aucune commande importée.                      │
+│                                                │
+│ Fermer                                         │
+└────────────────────────────────────────────────┘
+</code></pre>
+<h3 id="règles-communes">Règles communes</h3>
+<ul>
+<li><strong>Dates :</strong> voir « Formatage des dates ». La maquette de la liste des jobs abrège Planifié.</li>
+<li><strong>Icônes :</strong> les maquettes les remplacent par des caractères (<code>✓</code>, <code>✗</code>, <code>▲</code>, <code>□</code>, <code>-</code>, <code>◌</code> pour le spinner et <code>⟳</code> pour <code>Sync</code>), et n'affichent ni <code>Chrono</code>, ni <code>Calendar</code>, ni celles de la SideBar.</li>
+<li><strong>Champ absent :</strong> affiché <code>-</code>, en texte simple, centré sur la largeur d'une icône (16 px), sauf la Durée dans la liste des jobs, laissée vide.</li>
+<li><strong>Fermer :</strong> ferme le détail et revient à la liste, sans sélection. Les critères de filtrage restent.</li>
+</ul>
+<h3 id="cas-à-prévoir">Cas à prévoir</h3>
+<table>
+<thead>
+<tr>
+<th>Cas</th>
+<th>Affichage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liste vide</td>
+<td>« Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien</td>
+</tr>
+<tr>
+<td>Chargement</td>
+<td>L'icône <code>Spinner</code> dans le MainPanel, à la place de la liste, après 0,3 s pour éviter un clignotement</td>
+</tr>
+<tr>
+<td>SQL Server inaccessible <em>(provisoire)</em></td>
+<td>Message d'erreur et bouton « Réessayer » dans le MainPanel</td>
+</tr>
+</tbody>
+</table>
+<p>Pendant le chargement, le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel reste vide jusqu'à la fin du chargement.</p>
+<h2 id="présentation">Présentation</h2>
+<h3 id="palette-de-couleurs">Palette de couleurs</h3>
+<p>L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes <em>(provisoire)</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Nom</th>
+<th>Code</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Traits</strong></td>
+<td><code>Border</code></td>
+<td><code>#3a3d42</code></td>
+<td>Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, barre qui suit le bouton Synchro</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Focus</code></td>
+<td><code>#8ab8ff</code></td>
+<td>Contour de la ligne sélectionnée au clavier, du champ, du bouton ou du jour actif du filtre</td>
+</tr>
+<tr>
+<td><strong>Fonds</strong></td>
+<td><code>Background</code></td>
+<td><code>#121212</code></td>
+<td>MainPanel et DetailPanel</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Surface</code></td>
+<td><code>#1b1d20</code></td>
+<td>SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Hover</code></td>
+<td><code>#3a3d42</code></td>
+<td>Lien de la SideBar survolé, bouton ou jour du filtre survolé</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Action</code></td>
+<td><code>#1f5fbf</code></td>
+<td>Bouton Synchro</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ActionHover</code></td>
+<td><code>#2a6fd6</code></td>
+<td>Bouton Synchro survolé</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Selected</code></td>
+<td><code>#22344d</code></td>
+<td>Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre</td>
+</tr>
+<tr>
+<td><strong>Textes</strong></td>
+<td><code>Text</code></td>
+<td><code>#ffffff</code></td>
+<td>Titres et contenu, texte saisi et libellés du filtre</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MutedText</code></td>
+<td><code>#a0a6b0</code></td>
+<td>Libellés du détail, commentaire dans la liste des logs, icônes <code>Chrono</code> et <code>Calendar</code>, icône <code>Jobs</code> dans le Détail du Job, textes « Nom du job », « App ou Composant ou Commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Accent</code></td>
+<td><code>#8ab8ff</code></td>
+<td>Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre</td>
+</tr>
+<tr>
+<td><strong>Statuts</strong></td>
+<td><code>Running</code></td>
+<td><code>#8ab8ff</code></td>
+<td>En cours</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Success</code></td>
+<td><code>#6fd397</code></td>
+<td>Succès</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Warning</code></td>
+<td><code>#f0b557</code></td>
+<td>Alerte, Nouvel essai, Annulé</td>
+</tr>
+<tr>
+<td></td>
+<td><code>Error</code></td>
+<td><code>#ff9a9a</code></td>
+<td>Erreur</td>
+</tr>
+<tr>
+<td><strong>Icônes</strong></td>
+<td><em>(couleur du statut)</em></td>
+<td>-</td>
+<td>Icônes SVG des statuts : même couleur que le libellé</td>
+</tr>
+</tbody>
+</table>
+<h3 id="icônes-svg">Icônes SVG</h3>
+<p>Le tracé fait foi : il suffit, avec les règles ci-dessous, pour redessiner chaque icône à l'identique. Les dessins ne sont qu'un aperçu de l'axe des traits.</p>
+<ul>
+<li><strong>Grille :</strong> 16 × 16 (<code>viewBox=&quot;0 0 16 16&quot;</code>), origine en haut à gauche, affichée en 16 px, ou à la taille du texte dans un titre.</li>
+<li><strong>Trait :</strong> épaisseur 2, bouts et angles arrondis, sans remplissage.</li>
+<li><strong>Couleur :</strong> celle du texte ou du statut (<code>currentColor</code>).</li>
+<li><strong>Animation :</strong> seule <code>Spinner</code> tourne, autour du centre de la grille : un tour par seconde dans le sens des aiguilles d'une montre, à vitesse constante. Un tour en 4 secondes si les animations réduites sont activées dans le système.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Forme</th>
+<th>Tracé</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Success</code></td>
+<td>coche</td>
+<td><code>M3 8 L6 11 L13 4</code></td>
+<td>Statut Succès</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>croix</td>
+<td><code>M4 4 L12 12 M12 4 L4 12</code></td>
+<td>Statut Erreur</td>
+</tr>
+<tr>
+<td><code>Warning</code></td>
+<td>triangle</td>
+<td><code>M8 3 L14 13 L2 13 Z</code></td>
+<td>Statut Alerte</td>
+</tr>
+<tr>
+<td><code>Canceled</code></td>
+<td>carré</td>
+<td><code>M4 4 L12 4 L12 12 L4 12 Z</code></td>
+<td>Statut Annulé</td>
+</tr>
+<tr>
+<td><code>Spinner</code></td>
+<td>trois quarts de cercle, animé</td>
+<td><code>M8 3 A5 5 0 1 1 3 8</code></td>
+<td>Statuts En cours et Nouvel essai, chargement d'une liste</td>
+</tr>
+<tr>
+<td><code>Chrono</code></td>
+<td>chronomètre</td>
+<td><code>M6 1 L10 1 M8 4 A5 5 0 1 1 8 14 A5 5 0 1 1 8 4 M8 9 L10 7</code></td>
+<td>Durée dans la liste des jobs et le Détail du Job</td>
+</tr>
+<tr>
+<td><code>Calendar</code></td>
+<td>calendrier</td>
+<td><code>M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4</code></td>
+<td>Planifié dans la liste des jobs et le Détail du Job, bouton de période des filtres</td>
+</tr>
+<tr>
+<td><code>Jobs</code></td>
+<td>triangle de lecture</td>
+<td><code>M5 3 L12 8 L5 13 Z</code></td>
+<td>Jobs SSIS dans la SideBar et titre de la liste des jobs, Exécuté le dans le Détail du Job</td>
+</tr>
+<tr>
+<td><code>Sync</code></td>
+<td>deux flèches en cercle</td>
+<td><code>M3 8 A5 5 0 0 1 12 5 M12 2 L12 5 L9 5 M13 8 A5 5 0 0 1 4 11 M4 14 L4 11 L7 11</code></td>
+<td>Bouton Synchro</td>
+</tr>
+<tr>
+<td><code>Logs</code></td>
+<td>lignes de texte</td>
+<td><code>M3 4 L13 4 M3 8 L13 8 M3 12 L9 12</code></td>
+<td>Logs applicatifs dans la SideBar et titre de la liste des logs</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">Success            Error              Warning            Canceled
+
+................   ................   ................   ................
+................   ................   ................   ................
+................   ................   ................   ................
+................   ................   ........#.......   ................
+.............#..   ....#.......#...   .......#.#......   ....#########...
+............#...   .....#.....#....   .......#.#......   ....#.......#...
+...........#....   ......#...#.....   ......#...#.....   ....#.......#...
+..........#.....   .......#.#......   ......#...#.....   ....#.......#...
+...#.....#......   ........#.......   .....#.....#....   ....#.......#...
+....#...#.......   .......#.#......   ....#.......#...   ....#.......#...
+.....#.#........   ......#...#.....   ....#.......#...   ....#.......#...
+......#.........   .....#.....#....   ...#.........#..   ....#.......#...
+................   ....#.......#...   ...#.........#..   ....#########...
+................   ................   ..#############.   ................
+................   ................   ................   ................
+................   ................   ................   ................
+</code></pre>
+<pre><code class="language-text">Spinner            Jobs               Logs
+
+................   ................   ................
+................   ................   ................
+................   ................   ................
+........###.....   .....#..........   ................
+..........###...   .....###........   ...###########..
+............#...   .....#..#.......   ................
+............##..   .....#...#......   ................
+.............#..   .....#....##....   ................
+...#.........#..   .....#......#...   ...###########..
+...#.........#..   .....#....##....   ................
+...##.......##..   .....#...#......   ................
+....#.......#...   .....#..#.......   ................
+....###...###...   .....###........   ...#######......
+......#####.....   .....#..........   ................
+................   ................   ................
+................   ................   ................
+</code></pre>
+<pre><code class="language-text">Chrono             Calendar           Sync
+
+................   ................   ................
+......#####.....   ................   ................
+................   ......#...#.....   ............#...
+................   ......#...#.....   ......#####.#...
+......#####.....   ...###########..   ....###...###...
+....###...###...   ...#.........#..   ....#....####...
+....#.......#...   ...#.........#..   ...##...........
+...##.....#.##..   ...#.........#..   ...#............
+...#.....#...#..   ...###########..   ...#.........#..
+...#....#....#..   ...#.........#..   .............#..
+...#.........#..   ...#.........#..   ............##..
+...##.......##..   ...#.........#..   ....####....#...
+....#.......#...   ...#.........#..   ....###...###...
+....###...###...   ...#.........#..   ....#.#####.....
+......#####.....   ...###########..   ....#...........
+................   ................   ................
+</code></pre>
+<h3 id="formatage-des-dates">Formatage des dates</h3>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Format</th>
+<th>Exemple</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Date</code></td>
+<td><code>yyyy-MM-dd HH:mm</code></td>
+<td><code>2026-12-30 23:50</code></td>
+<td>Planifié dans la liste des jobs, Exécuté le et Planifié dans le Détail du Job, Date dans le Détail du Log, survol du bouton Synchro</td>
+</tr>
+<tr>
+<td><code>Jour</code></td>
+<td><code>yyyy-MM-dd</code></td>
+<td><code>2026-12-30</code></td>
+<td>Date de section dans les listes des jobs et des logs</td>
+</tr>
+<tr>
+<td><code>Horaire</code></td>
+<td><code>HH:mm</code></td>
+<td><code>23:50</code></td>
+<td>Exécuté le dans la liste des jobs, Date dans la liste des logs, bouton Synchro</td>
+</tr>
+<tr>
+<td><code>Période</code></td>
+<td><code>yyyy-MM-dd</code></td>
+<td><code>2026-12-30</code></td>
+<td>Bouton de période des filtres des jobs et des logs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="formatage-des-durées">Formatage des durées</h3>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Format</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TimeSpan</code></td>
+<td><code>11:00:01</code></td>
+<td>Durée dans le Détail du Job</td>
+</tr>
+<tr>
+<td><code>Humanized</code></td>
+<td><code>4H 3min</code> / <code>10min 10s</code> / <code>5s</code></td>
+<td>Durée dans la liste des jobs</td>
+</tr>
+</tbody>
+</table>
+<p><code>Humanized</code> affiche les deux plus grandes unités, sans celles à zéro : <code>2H</code> et non <code>2H 0min</code>. Les secondes sont ignorées à partir d'une heure.</p>
+<h3 id="formatage-des-textes">Formatage des textes</h3>
+<table>
+<thead>
+<tr>
+<th>Font</th>
+<th>Taille</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Segoe UI, gras</td>
+<td>24 px</td>
+<td>Titre du MainPanel</td>
+</tr>
+<tr>
+<td>Segoe UI, gras</td>
+<td>18,4 px</td>
+<td>Titre du DetailPanel</td>
+</tr>
+<tr>
+<td>Segoe UI, gras</td>
+<td>16 px</td>
+<td>Nom de l'application, date de section</td>
+</tr>
+<tr>
+<td>Segoe UI, semi-gras</td>
+<td>16 px</td>
+<td>Vue active dans la SideBar</td>
+</tr>
+<tr>
+<td>Segoe UI, normal</td>
+<td>16 px</td>
+<td>Contenu des tableaux et du détail, libellés, liens, messages</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fonctionnalités">Fonctionnalités</h2>
+<h3 id="consultation-des-jobs">Consultation des jobs</h3>
+<p>Consultation seule <em>(provisoire)</em>.</p>
+<p>Écrans : Jobs SSIS et Détail du Job.</p>
+<h3 id="consultation-des-logs">Consultation des logs</h3>
+<p>Consultation seule <em>(provisoire)</em>.</p>
+<p>Écrans : Logs applicatifs et Détail du Log.</p>
+<p>Une entrée est identifiée par son code, unique pour chaque log.</p>
+<h2 id="données">Données</h2>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><strong>Jobs et logs :</strong> lus depuis SQL Server. L'application ne les modifie pas <em>(provisoire)</em> et n'en garde une copie qu'en mémoire (voir « Cache »).</li>
+<li><strong>État de l'application :</strong> enregistré par DataVerse dans <code>dataverse.db</code> (SQLite), à côté de l'exe. Par exemple, l'historique des filtres et l'historique des recherches.</li>
+</ul>
+<h3 id="cache">Cache</h3>
+<ul>
+<li><strong>Contenu :</strong> la dernière liste lue des jobs et celle des logs, chacune avec l'heure de sa synchro. Il est en mémoire et commun à tous les utilisateurs.</li>
+<li><strong>Ouverture d'une vue :</strong> elle affiche aussitôt le cache, sans relire la source. S'il est vide, elle lit la source et le remplit.</li>
+<li><strong>Synchro :</strong> le bouton relit toujours la source et remplace le cache. Les demandes faites pendant une lecture attendent son résultat, sans en lancer une autre. Si la lecture échoue, le cache précédent est conservé.</li>
+<li><strong>Autres navigateurs déjà ouverts :</strong> ils gardent leur liste et leur heure jusqu'à la prochaine ouverture de la vue ou un clic sur Synchro.</li>
+<li><strong>Arrêt de l'application :</strong> le cache est perdu.</li>
+</ul>
+<h3 id="modèles-de-données">Modèles de données</h3>
+<p><code>JobItem</code> : un job SQL Server Agent qui lance un package SSIS. Tri par <code>LastRunDate</code> décroissante, les jobs sans date à la fin, puis par <code>Name</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Facultatif</th>
+<th>Libellé affiché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Id</code></td>
+<td><code>Guid</code></td>
+<td>Non</td>
+<td>Id</td>
+</tr>
+<tr>
+<td><code>Name</code></td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Nom</td>
+</tr>
+<tr>
+<td><code>Description</code></td>
+<td><code>string</code></td>
+<td>Oui</td>
+<td>Description</td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Non</td>
+<td>Actif (Oui ou Non)</td>
+</tr>
+<tr>
+<td><code>LastStatus</code></td>
+<td><code>JobStatus</code></td>
+<td>Oui</td>
+<td>Statut</td>
+</tr>
+<tr>
+<td><code>LastRunDate</code></td>
+<td><code>DateTime</code></td>
+<td>Oui</td>
+<td>Exécuté le</td>
+</tr>
+<tr>
+<td><code>LastRunDuration</code></td>
+<td><code>TimeSpan</code></td>
+<td>Oui</td>
+<td>Durée (<code>HH:mm:ss</code>)</td>
+</tr>
+<tr>
+<td><code>NextRunDate</code></td>
+<td><code>DateTime</code></td>
+<td>Oui</td>
+<td>Planifié</td>
+</tr>
+</tbody>
+</table>
+<p><code>LogItem</code> : la trace d'un composant lors d'une exécution. Tri par <code>DateTraitement</code> décroissante.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Facultatif</th>
+<th>Libellé affiché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CodeExecution</code></td>
+<td><code>int</code></td>
+<td>Non</td>
+<td>Code</td>
+</tr>
+<tr>
+<td><code>NomApplication</code></td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Application</td>
+</tr>
+<tr>
+<td><code>NomComposant</code></td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Composant</td>
+</tr>
+<tr>
+<td><code>DateTraitement</code></td>
+<td><code>DateTime</code></td>
+<td>Non</td>
+<td>Date</td>
+</tr>
+<tr>
+<td><code>Statut</code></td>
+<td><code>LogStatus</code></td>
+<td>Oui</td>
+<td>Statut</td>
+</tr>
+<tr>
+<td><code>Commentaire</code></td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Commentaire</td>
+</tr>
+</tbody>
+</table>
+<h3 id="jeux-de-données">Jeux de données</h3>
+<p>Données fictives pour la maquette, en attendant les vraies sources.</p>
+<table>
+<thead>
+<tr>
+<th>Jeu</th>
+<th>Nombre</th>
+<th>Période</th>
+<th>Tri</th>
+<th>Statuts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs</td>
+<td>25</td>
+<td>4 jours : 5, 7, 8 et 5</td>
+<td>Exécuté le, du plus récent au plus ancien</td>
+<td>Le jour le plus récent : 1 En cours, 1 Nouvel essai et 3 planifiés non exécutés. Le 2e jour : 1 Annulé et 1 Erreur. Les autres en Succès</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>25</td>
+<td>4 jours : 5, 7, 8 et 5</td>
+<td>Date, du plus récent au plus ancien</td>
+<td>Le 2e jour : 2 Erreur. Le 3e jour : 1 Alerte et 2 sans statut. Les autres en Succès</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Répartition, du jour le plus récent au plus ancien : 5 le 23/12/2026, 7 le 22/12/2026, 8 le 21/12/2026, 5 le 20/12/2026. Les dates sont fixes.</li>
+<li>La lecture de chaque jeu dure 2 secondes, pour simuler celle de SQL Server.</li>
+<li>Un job exécuté a toujours une durée, même En cours ou en Nouvel essai.</li>
+<li>Un job planifié non exécuté n'a ni statut, ni Exécuté le, ni Durée, ni log. Il est donc affiché à la fin de la liste, sous « Non exécutés ».</li>
+<li>Nom d'un job : <code>IMPORT_&lt;objet&gt;</code>, <code>COLLECT_&lt;données&gt;</code> ou <code>MERGE_&lt;informations&gt;</code>, comme <code>IMPORT_FACTURES</code>.</li>
+<li>Composant d'un log : <code>START_PROCESS</code>, <code>STOP_PROCESS</code>, <code>STEP_&lt;numéro&gt;</code>, <code>IMPORT_&lt;objet&gt;</code> ou <code>CHECK_&lt;objet&gt;</code>, comme <code>CHECK_ADRESSES</code>.</li>
+<li>Application d'un log : <code>ZEPHI</code>, <code>MOOR</code>, <code>FUNJOB</code> ou <code>SENTO</code>.</li>
+<li>Les 2 logs en erreur sont ceux du job en Erreur et du job Annulé.</li>
+</ul>
+<h3 id="énumérations-et-constantes">Énumérations et constantes</h3>
+<p><code>JobStatus</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Libellé</th>
+<th>Icône</th>
+<th>Couleur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Running</code></td>
+<td>En cours</td>
+<td><code>Spinner</code></td>
+<td><code>Running</code></td>
+</tr>
+<tr>
+<td><code>Success</code></td>
+<td>Succès</td>
+<td><code>Success</code></td>
+<td><code>Success</code></td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Erreur</td>
+<td><code>Error</code></td>
+<td><code>Error</code></td>
+</tr>
+<tr>
+<td><code>Retry</code></td>
+<td>Nouvel essai</td>
+<td><code>Spinner</code></td>
+<td><code>Warning</code></td>
+</tr>
+<tr>
+<td><code>Canceled</code></td>
+<td>Annulé</td>
+<td><code>Canceled</code></td>
+<td><code>Warning</code></td>
+</tr>
+<tr>
+<td>absent</td>
+<td>aucun</td>
+<td>aucune : un tiret <code>-</code> en texte</td>
+<td><code>Text</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>LogStatus</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Libellé</th>
+<th>Icône</th>
+<th>Couleur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Success</code></td>
+<td>Succès</td>
+<td><code>Success</code></td>
+<td><code>Success</code></td>
+</tr>
+<tr>
+<td><code>Warning</code></td>
+<td>Alerte</td>
+<td><code>Warning</code></td>
+<td><code>Warning</code></td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Erreur</td>
+<td><code>Error</code></td>
+<td><code>Error</code></td>
+</tr>
+<tr>
+<td>absent</td>
+<td>aucun</td>
+<td>aucune : un tiret <code>-</code> en texte</td>
+<td><code>Text</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les couleurs sont définies dans « Palette de couleurs », les icônes dans « Icônes SVG ».</p>
+<h2 id="utilisation">Utilisation</h2>
+<ol>
+<li>Copier <code>DataVerse.exe</code> dans un dossier accessible en écriture, sur <strong>un seul</strong> PC du réseau.</li>
+<li>Double-cliquer dessus. La page s'ouvre sur <code>http://localhost:5000</code>.</li>
+<li>Donner aux collègues l'adresse « Sur le réseau » affichée dans la console. Windows peut demander d'autoriser l'accès dans le pare-feu.</li>
+</ol>
+<p>Fermer la console arrête l'application pour tout le monde.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--urls http://localhost:5000</code></td>
+<td>N'écouter que sur ce PC</td>
+</tr>
+<tr>
+<td><code>--urls http://0.0.0.0:8080</code></td>
+<td>Changer de port</td>
+</tr>
+<tr>
+<td><code>--no-browser true</code></td>
+<td>Ne pas ouvrir le navigateur au démarrage</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sauvegarde-et-mise-à-jour">Sauvegarde et mise à jour</h3>
+<ul>
+<li><strong>Sauvegarde :</strong> arrêter l'application, puis copier <code>dataverse.db</code>. Le perdre efface seulement les historiques, pas les jobs ni les logs.</li>
+<li><strong>Mise à jour :</strong> arrêter l'application, puis remplacer l'exe en conservant <code>dataverse.db</code>.</li>
+</ul>
+<h3 id="sécurité">Sécurité</h3>
+<p>Pour l'instant, il n'y a pas de connexion utilisateur et les échanges se font en HTTP, sans chiffrement. Toute personne du réseau qui a l'adresse peut consulter l'application.</p>
+<h2 id="état-actuel">État actuel</h2>
+<ul>
+<li>Les vues Jobs SSIS et Logs applicatifs affichent les jeux de données fictifs, sans le signaler à l'écran.</li>
+<li>L'affichage « SQL Server inaccessible » du tableau « Cas à prévoir » n'existe pas encore.</li>
+<li>La recherche et les historiques n'existent pas encore : rien n'est enregistré dans <code>dataverse.db</code>.</li>
+</ul>
+<h2 id="à-décider">À décider</h2>
+<ol>
+<li>Sur quelle instance SQL Server lire les jobs, et avec quel compte ?</li>
+<li>Dans quelle base et quelle table sont les logs ? Comment les relier aux jobs ?</li>
+<li>Peut-on agir sur les jobs (lancer, arrêter, relancer) ou seulement les consulter ?</li>
+<li>Qui utilise l'application, et faut-il une connexion utilisateur ?</li>
+<li>L'application doit-elle démarrer avec le PC, sans session ouverte (service Windows) ?</li>
+<li>Sur quels champs rechercher dans Jobs et dans Logs ?</li>
+<li>Les historiques sont-ils communs à tous ou propres à chaque utilisateur ? Sans connexion (question 4), l'application ne peut distinguer que les navigateurs.</li>
+<li>Combien d'entrées garder dans les historiques ?</li>
+<li>Combien de logs afficher dans « Logs applicatifs », ou sur quelle période ?</li>
+</ol>
+</main>
+</body>
+</html>

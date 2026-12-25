@@ -8,6 +8,7 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 
 - Lire `SPEC.md` avant toute évolution fonctionnelle.
 - Quand le comportement attendu change, mettre à jour `SPEC.md` d'abord, puis le code.
+- `SPEC.html` est généré à partir de `SPEC.md` : ne pas le modifier. Le hook de `.claude/settings.json` le régénère après chaque action de Claude Code si `SPEC.md` a changé. Après une modification faite sans Claude Code : `dotnet run --file tools/SpecHtml.cs`.
 - Si le code et la spécification se contredisent, le signaler à l'utilisateur au lieu de choisir.
 - Ne pas trancher seul un point *(provisoire)* ou listé dans « À décider » : poser la question.
 
