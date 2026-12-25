@@ -48,6 +48,7 @@ th { background: var(--surface); }
 <a class="level-2" href="#présentation">Présentation</a>
 <a class="level-3" href="#palette-de-couleurs">Palette de couleurs</a>
 <a class="level-3" href="#icônes-svg">Icônes SVG</a>
+<a class="level-3" href="#animations">Animations</a>
 <a class="level-3" href="#formatage-des-dates">Formatage des dates</a>
 <a class="level-3" href="#formatage-des-durées">Formatage des durées</a>
 <a class="level-3" href="#formatage-des-textes">Formatage des textes</a>
@@ -410,7 +411,7 @@ th { background: var(--surface); }
 </tr>
 <tr>
 <td>Chargement</td>
-<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent après 0,3 s pour éviter un clignotement</td>
+<td>Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec <code>Appear</code> (voir « Animations »)</td>
 </tr>
 <tr>
 <td>SQL Server inaccessible <em>(provisoire)</em></td>
@@ -418,7 +419,7 @@ th { background: var(--surface); }
 </tr>
 </tbody>
 </table>
-<p>La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt en boucle, de gauche à droite, en 1,5 seconde, ou en 4 secondes si les animations réduites sont activées dans le système.</p>
+<p>La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt avec <code>Progress</code> (voir « Animations »).</p>
 <ul>
 <li><strong>Première lecture</strong>, quand il n'y a encore rien à afficher : la barre est à la place de la liste. Le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.</li>
 <li><strong>Synchro suivante :</strong> la barre est au-dessus de la liste. La liste, le filtre et le détail restent affichés et utilisables ; seul le bouton Synchro est désactivé.</li>
@@ -540,7 +541,7 @@ th { background: var(--surface); }
 <li><strong>Grille :</strong> 16 × 16 (<code>viewBox=&quot;0 0 16 16&quot;</code>), origine en haut à gauche, affichée en 16 px, ou à la taille du texte dans un titre.</li>
 <li><strong>Trait :</strong> épaisseur 2, bouts et angles arrondis, sans remplissage.</li>
 <li><strong>Couleur :</strong> celle du texte ou du statut (<code>currentColor</code>).</li>
-<li><strong>Animation :</strong> seule <code>Spinner</code> tourne, autour du centre de la grille : un tour par seconde dans le sens des aiguilles d'une montre, à vitesse constante. Un tour en 4 secondes si les animations réduites sont activées dans le système.</li>
+<li><strong>Animation :</strong> seule <code>Spinner</code> est animée, avec <code>Spin</code> (voir « Animations »).</li>
 </ul>
 <table>
 <thead>
@@ -671,6 +672,34 @@ th { background: var(--surface); }
 ......#####.....   ...###########..   ....#...........
 ................   ................   ................
 </code></pre>
+<h3 id="animations">Animations</h3>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Animation</th>
+<th>Usages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Spin</code></td>
+<td>Rotation autour du centre de l'icône, dans le sens des aiguilles d'une montre : un tour par seconde, en boucle, à vitesse constante</td>
+<td>Icône <code>Spinner</code> des statuts En cours et Nouvel essai, dans la liste des jobs et le Détail du Job, mais pas dans le filtre</td>
+</tr>
+<tr>
+<td><code>Progress</code></td>
+<td>Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 1,5 seconde, en boucle, à vitesse constante</td>
+<td>Barre de progression pendant un chargement</td>
+</tr>
+<tr>
+<td><code>Appear</code></td>
+<td>Apparition d'un coup, sans fondu, après 0,3 seconde, pour éviter un clignotement si la lecture est rapide</td>
+<td>Texte « Synchro des données » et barre de progression</td>
+</tr>
+</tbody>
+</table>
+<p>Si les animations réduites sont activées dans le système, <code>Spin</code> et <code>Progress</code> ralentissent : 4 secondes par tour ou par passage. <code>Appear</code> ne change pas.</p>
 <h3 id="formatage-des-dates">Formatage des dates</h3>
 <table>
 <thead>

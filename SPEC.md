@@ -241,10 +241,10 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Cas | Affichage |
 |---|---|
 | Liste vide | « Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien |
-| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent après 0,3 s pour éviter un clignotement |
+| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `Appear` (voir « Animations ») |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
-La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt en boucle, de gauche à droite, en 1,5 seconde, ou en 4 secondes si les animations réduites sont activées dans le système.
+La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt avec `Progress` (voir « Animations »).
 
 - **Première lecture**, quand il n'y a encore rien à afficher : la barre est à la place de la liste. Le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
 - **Synchro suivante :** la barre est au-dessus de la liste. La liste, le filtre et le détail restent affichés et utilisables ; seul le bouton Synchro est désactivé.
@@ -281,7 +281,7 @@ Le tracé fait foi : il suffit, avec les règles ci-dessous, pour redessiner cha
 - **Grille :** 16 × 16 (`viewBox="0 0 16 16"`), origine en haut à gauche, affichée en 16 px, ou à la taille du texte dans un titre.
 - **Trait :** épaisseur 2, bouts et angles arrondis, sans remplissage.
 - **Couleur :** celle du texte ou du statut (`currentColor`).
-- **Animation :** seule `Spinner` tourne, autour du centre de la grille : un tour par seconde dans le sens des aiguilles d'une montre, à vitesse constante. Un tour en 4 secondes si les animations réduites sont activées dans le système.
+- **Animation :** seule `Spinner` est animée, avec `Spin` (voir « Animations »).
 
 | Nom | Forme | Tracé | Usages |
 |---|---|---|---|
@@ -358,6 +358,16 @@ Chrono             Calendar           Sync
 ......#####.....   ...###########..   ....#...........
 ................   ................   ................
 ```
+
+### Animations
+
+| Nom | Animation | Usages |
+|---|---|---|
+| `Spin` | Rotation autour du centre de l'icône, dans le sens des aiguilles d'une montre : un tour par seconde, en boucle, à vitesse constante | Icône `Spinner` des statuts En cours et Nouvel essai, dans la liste des jobs et le Détail du Job, mais pas dans le filtre |
+| `Progress` | Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 1,5 seconde, en boucle, à vitesse constante | Barre de progression pendant un chargement |
+| `Appear` | Apparition d'un coup, sans fondu, après 0,3 seconde, pour éviter un clignotement si la lecture est rapide | Texte « Synchro des données » et barre de progression |
+
+Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. `Appear` ne change pas.
 
 ### Formatage des dates
 
