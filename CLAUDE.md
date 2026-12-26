@@ -22,6 +22,9 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
   - La page prend toute la largeur de la fenêtre.
   - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
   - La dernière colonne des tableaux prend le reste de la largeur.
+  - Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».
+  - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/screens/`, intégrées en base64.
+- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/SpecScreens.cs` (Microsoft Edge requis), puis régénérer `SPEC.html`. L'outil lance lui-même l'application, sur le port 5099.
 
 ## Commandes
 

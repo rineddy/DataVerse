@@ -1,6 +1,7 @@
 #:package Markdig@1.8.0
 
 // Génère SPEC.html à partir de SPEC.md. À lancer depuis la racine du dépôt : dotnet run --file tools/SpecHtml.cs
+using System.Net;
 using System.Text;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
@@ -8,6 +9,7 @@ using Markdig.Extensions.Tables;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
 
 var pipeline = new MarkdownPipelineBuilder()
     .UsePipeTables()
@@ -20,6 +22,43 @@ var document = Markdown.Parse(File.ReadAllText("SPEC.md"), pipeline);
 foreach (var table in document.Descendants<Table>())
 {
     table.GetAttributes().AddProperty("style", $"--other-columns: {((TableRow)table[0]).Count - 1}");
+}
+
+// Les dessins des icônes en caractères sont remplacés par des SVG, d'après la colonne « Tracé » du tableau des icônes.
+var iconShapes = document.Descendants<Table>()
+    .Single(table => GetCellText(table, 0, 2) == "Tracé")
+    .Skip(1).Cast<TableRow>()
+    .ToDictionary(row => GetText(row[0]), row => GetText(row[2]));
+foreach (var drawing in document.Descendants<FencedCodeBlock>().Where(IsIconDrawing).ToList())
+{
+    var figures = drawing.Lines.Lines[0].ToString()
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Select(name => $"<figure><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"{WebUtility.HtmlEncode(iconShapes[name])}\"/></svg><figcaption>{WebUtility.HtmlEncode(name)}</figcaption></figure>");
+    var parent = drawing.Parent!;
+    parent[parent.IndexOf(drawing)] = new HtmlBlock(null) { Lines = new($"<div class=\"icons\">{string.Concat(figures)}</div>") };
+}
+
+// Les maquettes en caractères sont remplacées par les captures prises par tools/SpecScreens.cs, d'après le titre qui les précède.
+var screens = new Dictionary<string, string>
+{
+    ["Jobs SSIS"] = "jobs",
+    ["Calendrier de la période"] = "calendar",
+    ["Détail du Job"] = "job-detail",
+    ["Logs applicatifs"] = "logs",
+    ["Détail du Log"] = "log-detail",
+};
+var title = "";
+foreach (var block in document.ToList())
+{
+    if (block is HeadingBlock heading)
+    {
+        title = GetText(heading);
+    }
+    else if (block is FencedCodeBlock && screens.TryGetValue(title, out var screen))
+    {
+        var image = Convert.ToBase64String(File.ReadAllBytes($"tools/screens/{screen}.png"));
+        document[document.IndexOf(block)] = new HtmlBlock(null) { Lines = new($"<img class=\"screen\" alt=\"Capture : {WebUtility.HtmlEncode(title)}\" src=\"data:image/png;base64,{image}\">") };
+    }
 }
 
 var contents = new StringBuilder();
@@ -55,6 +94,10 @@ var html = $$"""
     code { padding: 1px 5px; background: var(--surface); border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
     pre { padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
     pre code { padding: 0; line-height: 1.2; overflow-wrap: normal; }
+    .screen { display: block; max-width: 100%; margin: 24px 0; border: 1px solid var(--border); border-radius: 8px; }
+    .icons { display: flex; flex-wrap: wrap; gap: 24px; margin: 24px 0; }
+    .icons figure { width: 96px; margin: 0; text-align: center; }
+    .icons svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     /* Grille : les traits sont le fond du tableau, visible entre les cellules */
     table { display: grid; grid-template-columns: repeat(var(--other-columns), fit-content(40%)) minmax(160px, 1fr); gap: 1px; overflow-x: auto; background: var(--border); border: 1px solid var(--border); }
     thead, tbody, tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; }
@@ -75,6 +118,16 @@ var html = $$"""
     """;
 
 File.WriteAllText("SPEC.html", html.ReplaceLineEndings("\n"));
+
+// Un dessin d'icônes contient des lignes de 16 points ou dièses par icône.
+static bool IsIconDrawing(FencedCodeBlock block) =>
+    block.Lines.ToString().Split('\n').Any(line => line.Length >= 16 && line.All(character => character is '.' or '#' or ' '));
+
+static string GetCellText(Table table, int row, int column) =>
+    table[row] is TableRow cells && cells.Count > column ? GetText(cells[column]) : "";
+
+static string GetText(Block block) =>
+    string.Concat((block is LeafBlock leaf ? leaf.Inline!.Descendants<LeafInline>() : block.Descendants<LeafInline>()).Select(inline => inline is CodeInline code ? code.Content : inline.ToString()));
 
 static string ToInlineHtml(HeadingBlock heading)
 {
