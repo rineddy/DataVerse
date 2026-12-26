@@ -31,12 +31,12 @@
                 {
                     <SelectableRow @key="log.CodeExecution" Id="@log.CodeExecution.ToString(CultureInfo.InvariantCulture)">
                         <span class="log-time">@log.DateTraitement.ToTimeOnlyText()</span>
-                        <span class="with-icon">
+                        <span class="log-application with-icon"><span class="muted"><IconOnly Shape="@IconShapes.Computer" /></span>@log.NomApplication</span>
+                        <span class="log-component with-icon">
                             <LogStatusBadge Status="log.Statut" IsIconOnly="true" />
                             <span class="ellipsis">@log.NomComposant</span>
                         </span>
-                        <span class="ellipsis muted">@log.Commentaire</span>
-                        <span class="log-application">@log.NomApplication</span>
+                        <span class="log-comment ellipsis muted">@log.Commentaire</span>
                     </SelectableRow>
                 }
             </section>

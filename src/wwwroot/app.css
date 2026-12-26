@@ -112,7 +112,7 @@ h1 .icon { width: 1em; height: 1em; }
 .selectable-list:focus-visible .selectable-row.selected { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .job-list { grid-template-columns: max-content max-content max-content minmax(0, 1fr); }
-.log-list { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
+.log-list { grid-template-columns: max-content max-content max-content minmax(0, 1fr); }
 .job-time, .log-time { text-align: right; }
 .job-duration, .job-name, .log-application { white-space: nowrap; }
 
@@ -161,6 +161,10 @@ h1 .icon { width: 1em; height: 1em; }
 .detail dt { color: var(--muted-text); }
 .detail dd { min-width: 0; overflow-wrap: anywhere; }
 .detail-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; align-content: start; }
+/* Libellés sans icône, alignés sur ceux qui en ont une */
+.icon-labels dt:not(.with-icon) { padding-left: 24px; }
+/* Le décalage est compensé, pour que l'Id tienne sur une ligne */
+.detail-fields.icon-labels { column-gap: 8px; }
 .detail-fields hr { grid-column: 1 / -1; width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--border); }
 .detail-text { margin-top: 12px !important; padding-top: 12px; border-top: 1px solid var(--border); }
 .detail-text dd { white-space: pre-line; }
@@ -184,6 +188,13 @@ h1 .icon { width: 1em; height: 1em; }
     .job-duration { grid-area: 2 / 1; justify-self: end; }
     .job-name { grid-area: 1 / 2; }
     .job-next { grid-area: 2 / 2; }
+
+    .log-list { grid-template-columns: max-content minmax(0, 1fr); }
+    .log-time { grid-area: 1 / 1; }
+    .log-application { grid-area: 2 / 1; justify-self: end; }
+    .log-component { grid-area: 1 / 2; }
+    /* Aligné sur le nom du composant, après l'icône (16px) et son espace (8px) */
+    .log-comment { grid-area: 2 / 2; padding-left: 24px; }
 }
 
 /* Taille-S */

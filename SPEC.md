@@ -41,6 +41,8 @@ La page est découpée en 3 colonnes, ou 2 sans sélection :
 | **Taille-M** | largeur < 1400 px | **SideBar :** elle passe au-dessus des deux autres colonnes, sur toute la largeur. Elle tient sur une seule ligne compacte, avec le nom de l'application puis les liens. Si la largeur ne suffit pas, cette ligne défile horizontalement. |
 | | | **Colonne Planifié :** dans la liste des jobs, elle passe en dessous du nom. |
 | | | **Colonne Durée :** dans la liste des jobs, elle passe en dessous de Exécuté le, alignée à droite comme l'heure. |
+| | | **Colonne Application :** dans la liste des logs, elle passe en dessous de la date, alignée à droite comme l'heure. |
+| | | **Colonne Commentaire :** dans la liste des logs, elle passe en dessous du composant, alignée sur son nom, et s'étend jusqu'au bord droit. |
 | **Taille-S** | largeur < 1100 px | **Colonnes :** elles s'empilent sur toute la largeur, dans l'ordre SideBar, MainPanel, DetailPanel. |
 | | | **Détail ouvert :** le DetailPanel reste sous la liste. Il occupe au plus la moitié de la hauteur de la page, et défile si son contenu est plus haut. |
 | | | **Colonnes du détail :** le détail est réparti en 2 colonnes de même largeur, séparées par un trait vertical. Description (Détail du Job) ou Commentaire (Détail du Log) passe dans la colonne de droite, sans la barre horizontale qui précède. Le titre reste au-dessus et Fermer en dessous. |
@@ -140,7 +142,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 
 - **Titre :** « Détail du Job », identique pour tous les jobs.
 - **Champs, dans l'ordre :** Id, Nom, Actif, Exécuté le, Durée, Statut, Planifié, puis Description avec la valeur sous le libellé.
-- **Icônes :** devant la valeur, `Jobs` pour Exécuté le, `Chrono` pour Durée, `Calendar` pour Planifié, et l'icône du statut, dans sa couleur, pour Statut. Sans date, sans durée ou sans statut : `-`, sans icône ni libellé.
+- **Icônes :** à gauche du libellé, dans sa couleur, `Jobs` pour Nom, `Bulb` pour Actif, `CalendarCheck` pour Exécuté le, `Chrono` pour Durée, `Flag` pour Statut et `Calendar` pour Planifié ; elles restent affichées si la valeur est absente (`-`). Id n'a pas d'icône : son libellé est décalé pour rester aligné avec les autres. L'icône du statut, dans la couleur du statut, reste devant sa valeur ; sans statut : `-`, sans icône.
 - **Séparations :** une barre horizontale avant Exécuté le, avant Planifié et avant Description.
 - La ligne du job reste mise en évidence dans la liste.
 - **Job inexistant :** « Ce job n'existe pas. »
@@ -177,12 +179,12 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
   - **Adresse :** les critères y sont écrits (`/logs?text=funjob%20montant&status=error&status=warning&from=2026-12-21&to=2026-12-22`, et `status=none` sans statut), avec les mêmes règles que pour les jobs. Le lien Logs applicatifs de la SideBar les efface.
   - **Aucun résultat :** « Aucun log ne correspond aux critères. »
   - **Log sélectionné masqué par un critère :** son détail reste ouvert.
-- **Colonnes** *(provisoire)* : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.
+- **Colonnes** *(provisoire)* : Date, Application, Composant, Commentaire. Le tableau n'a pas de ligne d'en-tête.
 - **Sections :** les logs d'un même jour sont précédés d'une ligne avec la date, au format `DayOnly`.
 - **Date :** au format `TimeOnly`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.
+- **Application :** à droite de la date, précédée de l'icône `Computer` et alignée à gauche, dans une colonne à la largeur de son contenu, sans retour à la ligne. En Taille-M et en Taille-S, elle passe en dessous de la date.
 - **Composant :** dans une colonne à la largeur de son contenu, sans retour à la ligne.
-- **Commentaire :** dans la couleur `MutedText`. Il occupe toute la place restante, sur une seule ligne. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.
-- **Application :** en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.
+- **Commentaire :** dans la couleur `MutedText`. Il occupe toute la place restante, sur une seule ligne, ou passe en dessous du composant en Taille-M et en Taille-S. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.
 - **Statut :** pas de colonne. Son icône, dans sa couleur, précède le nom du composant. Le libellé apparaît au survol de l'icône. Non renseigné : pas d'icône, mais un tiret `-` en texte simple à sa place, sans libellé, ni infobulle, ni couleur, centré sur la largeur d'une icône pour que les composants restent alignés.
 - **Clic sur une ligne :** ouvre le Détail du Log.
 - **Sans sélection :** le DetailPanel n'est pas affiché.
@@ -193,18 +195,18 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │                    │ [14:32 ⟳ Synchro] │ [App ou Composant ou Commentaire]  │
 │                    │                   │ [✓][▲][✗][-] [Période du log]      │
 │  Jobs SSIS         │   2026-12-22                                           │
-│ [Logs applicatifs] │        20:30  ✗ IMPORT_FACTURES  Colonne « Mo…  FUNJOB │
-│                    │        17:32  ✓ STOP_PROCESS     COLLECT_LIVR…  SENTO  │
+│ [Logs applicatifs] │        20:30  FUNJOB  ✗ IMPORT_FACTURES  Colonne « Mo… │
+│                    │        17:32  SENTO   ✓ STOP_PROCESS     COLLECT_LIVR… │
 │                    │   2026-12-21                                           │
-│                    │        18:36  ▲ STEP_3           2 archives v…  SENTO  │
+│                    │        18:36  SENTO   ▲ STEP_3           2 archives v… │
 └────────────────────┴────────────────────────────────────────────────────────┘
 ```
 
 ### Détail du Log
 
 - **Titre :** « Détail du Log », identique pour tous les logs.
-- **Champs, dans l'ordre :** Code, Application, Date, Composant, Statut, puis Commentaire avec la valeur sous le libellé.
-- **Icônes :** celle du statut, dans sa couleur, devant sa valeur. Sans statut : `-`, sans icône ni libellé.
+- **Champs, dans l'ordre :** Code, Application, Composant, Date, Statut, puis Commentaire avec la valeur sous le libellé.
+- **Icônes :** à gauche du libellé, dans sa couleur, `Computer` pour Application, `Logs` pour Composant, `Calendar` pour Date et `Flag` pour Statut. Code n'a pas d'icône : son libellé est décalé pour rester aligné avec les autres. L'icône du statut, dans la couleur du statut, reste devant sa valeur ; sans statut : `-`, sans icône.
 - **Séparations :** une barre horizontale avant Date et avant Commentaire.
 - Le commentaire est affiché en entier, avec ses retours à la ligne.
 - La ligne du log reste mise en évidence dans la liste.
@@ -216,9 +218,9 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │                                                │
 │ Code          102                              │
 │ Application   SENTO                            │
+│ Composant     IMPORT_COMMANDES                 │
 │ ────────────────────────────────────────────── │
 │ Date          2026-12-23 01:00                 │
-│ Composant     IMPORT_COMMANDES                 │
 │ Statut        ✗ Erreur                         │
 │ ────────────────────────────────────────────── │
 │ Commentaire                                    │
@@ -232,7 +234,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 ### Règles communes
 
 - **Dates :** voir « Formatage des dates ». La maquette de la liste des jobs abrège Planifié.
-- **Icônes :** les maquettes les remplacent par des caractères (`✓`, `✗`, `▲`, `□`, `-`, `◌` pour le spinner et `⟳` pour `Sync`), et n'affichent ni `Chrono`, ni `Calendar`, ni celles de la SideBar.
+- **Icônes :** les maquettes les remplacent par des caractères (`✓`, `✗`, `▲`, `□`, `-`, `◌` pour le spinner et `⟳` pour `Sync`), et n'affichent ni `Chrono`, ni `Calendar`, ni `Computer`, ni celles de la SideBar et des libellés du détail.
 - **Champ absent :** affiché `-`, en texte simple, centré sur la largeur d'une icône (16 px), sauf la Durée dans la liste des jobs, laissée vide.
 - **Fermer :** ferme le détail et revient à la liste, sans sélection : le DetailPanel disparaît. Les critères de filtrage restent.
 
@@ -266,7 +268,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 | | `ActionHover` | `#2a6fd6` | Bouton Synchro survolé |
 | | `Selected` | `#22344d` | Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre |
 | **Textes** | `Text` | `#ffffff` | Titres et contenu, texte saisi et libellés du filtre |
-| | `MutedText` | `#a0a6b0` | Libellés du détail, commentaire dans la liste des logs, icônes `Chrono` et `Calendar`, icône `Jobs` dans le Détail du Job, textes « Nom du job », « App ou Composant ou Commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
+| | `MutedText` | `#a0a6b0` | Libellés du détail, commentaire dans la liste des logs, icônes `Chrono` et `Calendar`, icône `Computer` dans la liste des logs, icônes à gauche des libellés du détail, textes « Nom du job », « App ou Composant ou Commentaire », « Période d'exécution » et « Période du log » des filtres vides, jours de la semaine et bordure du jour actuel dans le calendrier |
 | | `Accent` | `#8ab8ff` | Liens, vue active dans la SideBar, bordure d'un bouton de statut choisi, du premier et du dernier jour de la période dans le filtre, segment de la barre de progression |
 | **Statuts** | `Running` | `#8ab8ff` | En cours |
 | | `Success` | `#6fd397` | Succès |
@@ -291,10 +293,14 @@ Le tracé fait foi : il suffit, avec les règles ci-dessous, pour redessiner cha
 | `Canceled` | carré | `M4 4 L12 4 L12 12 L4 12 Z` | Statut Annulé |
 | `Spinner` | trois quarts de cercle, animé | `M8 3 A5 5 0 1 1 3 8` | Statuts En cours et Nouvel essai |
 | `Chrono` | chronomètre | `M6 1 L10 1 M8 4 A5 5 0 1 1 8 14 A5 5 0 1 1 8 4 M8 9 L10 7` | Durée dans la liste des jobs et le Détail du Job |
-| `Calendar` | calendrier | `M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4` | Planifié dans la liste des jobs et le Détail du Job, bouton de période des filtres |
-| `Jobs` | triangle de lecture | `M5 3 L12 8 L5 13 Z` | Jobs SSIS dans la SideBar et titre de la liste des jobs, Exécuté le dans le Détail du Job |
+| `Calendar` | calendrier | `M3 4 L13 4 L13 14 L3 14 Z M3 8 L13 8 M6 2 L6 4 M10 2 L10 4` | Planifié dans la liste des jobs, Planifié dans le Détail du Job, Date dans le Détail du Log, bouton de période des filtres |
+| `CalendarCheck` | calendrier avec une coche | `M3 4 L13 4 L13 14 L3 14 Z M6 2 L6 4 M10 2 L10 4 M6 9 L7 10 L10 7` | Exécuté le dans le Détail du Job |
+| `Jobs` | triangle de lecture | `M5 3 L12 8 L5 13 Z` | Jobs SSIS dans la SideBar et titre de la liste des jobs, Nom dans le Détail du Job |
 | `Sync` | deux flèches en cercle | `M3 8 A5 5 0 0 1 12 5 M12 2 L12 5 L9 5 M13 8 A5 5 0 0 1 4 11 M4 14 L4 11 L7 11` | Bouton Synchro |
-| `Logs` | lignes de texte | `M3 4 L13 4 M3 8 L13 8 M3 12 L9 12` | Logs applicatifs dans la SideBar et titre de la liste des logs |
+| `Logs` | lignes de texte | `M3 4 L13 4 M3 8 L13 8 M3 12 L9 12` | Logs applicatifs dans la SideBar et titre de la liste des logs, Composant dans le Détail du Log |
+| `Flag` | drapeau | `M4 14 L4 2 L13 2 L11 5 L13 8 L4 8` | Statut dans le Détail du Job et le Détail du Log |
+| `Bulb` | ampoule | `M6 11 A5 5 0 1 1 10 11 Z M7 14 L9 14` | Actif dans le Détail du Job |
+| `Computer` | écran d'ordinateur | `M2 3 L14 3 L14 11 L2 11 Z M8 11 L8 14 M5 14 L11 14` | Application dans la liste des logs et le Détail du Log |
 
 ```text
 Success            Error              Warning            Canceled
@@ -357,6 +363,27 @@ Chrono             Calendar           Sync
 ....###...###...   ...#.........#..   ....#.#####.....
 ......#####.....   ...###########..   ....#...........
 ................   ................   ................
+```
+
+```text
+Flag               Bulb               Computer           CalendarCheck
+
+................   ................   ................   ................
+................   .......###......   ................   ................
+....##########..   .....###.###....   ................   ......#...#.....
+....#.......##..   ....##.....##...   ..#############.   ......#...#.....
+....#......##...   ...##.......##..   ..#...........#.   ...###########..
+....#......#....   ...#.........#..   ..#...........#.   ...#.........#..
+....#......##...   ...#.........#..   ..#...........#.   ...#.........#..
+....#.......##..   ...#.........#..   ..#...........#.   ...#......#..#..
+....##########..   ...#.........#..   ..#...........#.   ...#.....#...#..
+....#...........   ...##.......##..   ..#...........#.   ...#..#.#....#..
+....#...........   ....##.....##...   ..#...........#.   ...#...#.....#..
+....#...........   .....#######....   ..#############.   ...#.........#..
+....#...........   ................   ........#.......   ...#.........#..
+....#...........   ................   ........#.......   ...#.........#..
+....#...........   .......###......   .....#######....   ...###########..
+................   ................   ................   ................
 ```
 
 ### Animations

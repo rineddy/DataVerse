@@ -7,17 +7,17 @@
     else
     {
         <div class="detail-columns">
-            <dl class="detail-fields">
+            <dl class="detail-fields icon-labels">
                 <dt>Code</dt>
                 <dd>@Log.CodeExecution</dd>
-                <dt>Application</dt>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Computer" />Application</dt>
                 <dd>@Log.NomApplication</dd>
-                <hr />
-                <dt>Date</dt>
-                <dd>@Log.DateTraitement.ToDateText()</dd>
-                <dt>Composant</dt>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Logs" />Composant</dt>
                 <dd>@Log.NomComposant</dd>
-                <dt>Statut</dt>
+                <hr />
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Calendar" />Date</dt>
+                <dd>@Log.DateTraitement.ToDateText()</dd>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Flag" />Statut</dt>
                 <dd><LogStatusBadge Status="Log.Statut" /></dd>
             </dl>
             <dl class="detail-text">

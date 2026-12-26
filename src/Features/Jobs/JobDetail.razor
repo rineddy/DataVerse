@@ -7,23 +7,23 @@
     else
     {
         <div class="detail-columns">
-            <dl class="detail-fields">
+            <dl class="detail-fields icon-labels">
                 <dt>Id</dt>
                 <dd>@Job.Id</dd>
-                <dt>Nom</dt>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Jobs" />Nom</dt>
                 <dd>@Job.Name</dd>
-                <dt>Actif</dt>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Bulb" />Actif</dt>
                 <dd>@(Job.IsEnabled ? "Oui" : "Non")</dd>
                 <hr />
-                <dt>Exécuté le</dt>
-                <dd>@ValueWithIcon((Job.LastRunDate?.ToDateText(), IconShapes.Jobs))</dd>
-                <dt>Durée</dt>
-                <dd>@ValueWithIcon((Job.LastRunDuration?.ToDurationText(), IconShapes.Chrono))</dd>
-                <dt>Statut</dt>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.CalendarCheck" />Exécuté le</dt>
+                <dd>@TextOrMissing(Job.LastRunDate?.ToDateText())</dd>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Chrono" />Durée</dt>
+                <dd>@TextOrMissing(Job.LastRunDuration?.ToDurationText())</dd>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Flag" />Statut</dt>
                 <dd><JobStatusBadge Status="Job.LastStatus" /></dd>
                 <hr />
-                <dt>Planifié</dt>
-                <dd>@ValueWithIcon((Job.NextRunDate?.ToDateText(), IconShapes.Calendar))</dd>
+                <dt class="with-icon"><IconOnly Shape="@IconShapes.Calendar" />Planifié</dt>
+                <dd>@TextOrMissing(Job.NextRunDate?.ToDateText())</dd>
             </dl>
             <dl class="detail-text">
                 <dt>Description</dt>
@@ -44,15 +44,15 @@
 </div>
 
 @code {
-    private static readonly RenderFragment<(string? Text, string Shape)> ValueWithIcon = value =>
+    private static readonly RenderFragment<string?> TextOrMissing = text =>
         @<text>
-            @if (value.Text is null)
+            @if (text is null)
             {
                 <MissingValue />
             }
             else
             {
-                <span class="with-icon"><span class="muted"><IconOnly Shape="@value.Shape" /></span>@value.Text</span>
+                @text
             }
         </text>;
 
