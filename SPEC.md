@@ -143,7 +143,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Titre :** « Détail du Job », identique pour tous les jobs.
 - **Champs, dans l'ordre :** Id, Nom, Actif, Exécuté le, Durée, Statut, Planifié, puis Description avec la valeur sous le libellé.
 - **Icônes :** à gauche du libellé, dans sa couleur, `Jobs` pour Nom, `Bulb` pour Actif, `CalendarCheck` pour Exécuté le, `Chrono` pour Durée, `Flag` pour Statut et `Calendar` pour Planifié ; elles restent affichées si la valeur est absente (`-`). Id n'a pas d'icône : son libellé est décalé pour rester aligné avec les autres. L'icône du statut, dans la couleur du statut, reste devant sa valeur ; sans statut : `-`, sans icône.
-- **Séparations :** une barre horizontale avant Exécuté le, avant Planifié et avant Description.
+- **Séparations :** une barre horizontale avant Nom, avant Exécuté le, avant Planifié et avant Description.
 - La ligne du job reste mise en évidence dans la liste.
 - **Job inexistant :** « Ce job n'existe pas. »
 
@@ -152,6 +152,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │ Détail du Job                                  │
 │                                                │
 │ Id            5f0c1a52-0000-4000-8000-…        │
+│ ────────────────────────────────────────────── │
 │ Nom           IMPORT_COMMANDES                 │
 │ Actif         Oui                              │
 │ ────────────────────────────────────────────── │
@@ -207,7 +208,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 - **Titre :** « Détail du Log », identique pour tous les logs.
 - **Champs, dans l'ordre :** Code, Application, Composant, Date, Statut, puis Commentaire avec la valeur sous le libellé.
 - **Icônes :** à gauche du libellé, dans sa couleur, `Computer` pour Application, `Logs` pour Composant, `Calendar` pour Date et `Flag` pour Statut. Code n'a pas d'icône : son libellé est décalé pour rester aligné avec les autres. L'icône du statut, dans la couleur du statut, reste devant sa valeur ; sans statut : `-`, sans icône.
-- **Séparations :** une barre horizontale avant Date et avant Commentaire.
+- **Séparations :** une barre horizontale avant Application, avant Date et avant Commentaire.
 - Le commentaire est affiché en entier, avec ses retours à la ligne.
 - La ligne du log reste mise en évidence dans la liste.
 - **Log inexistant :** « Cette entrée n'existe pas. »
@@ -217,6 +218,7 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 │ Détail du Log                                  │
 │                                                │
 │ Code          102                              │
+│ ────────────────────────────────────────────── │
 │ Application   SENTO                            │
 │ Composant     IMPORT_COMMANDES                 │
 │ ────────────────────────────────────────────── │
