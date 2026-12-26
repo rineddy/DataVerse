@@ -27,15 +27,15 @@
     <SelectableList CssClass="job-list" RowIds="_rowIds" SelectedId="@Id?.ToString()" AddressOf="AddressOf">
         @foreach (var section in _visibleJobs.GroupBy(GetRunDay))
         {
-            <section class="list-section" @key="@(section.Key?.ToDayText() ?? "none")">
-                <h2 class="list-section-title"><span>@(section.Key?.ToDayText() ?? "Non exécutés")</span></h2>
+            <section class="list-section" @key="@(section.Key?.ToDayOnlyText() ?? "none")">
+                <h2 class="list-section-title"><span>@(section.Key?.ToDayOnlyText() ?? "Non exécutés")</span></h2>
                 @foreach (var job in section)
                 {
                     <SelectableRow @key="job.Id" Id="@job.Id.ToString()">
                         <span class="job-time">
                             @if (job.LastRunDate is { } runDate)
                             {
-                                @runDate.ToTimeText()
+                                @runDate.ToTimeOnlyText()
                             }
                             else
                             {

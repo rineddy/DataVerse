@@ -28,11 +28,11 @@
         @foreach (var section in _visibleLogs.GroupBy(log => DateOnly.FromDateTime(log.DateTraitement)))
         {
             <section class="list-section" @key="section.Key">
-                <h2 class="list-section-title"><span>@section.Key.ToDayText()</span></h2>
+                <h2 class="list-section-title"><span>@section.Key.ToDayOnlyText()</span></h2>
                 @foreach (var log in section)
                 {
                     <SelectableRow @key="log.CodeExecution" Id="@log.CodeExecution.ToString(CultureInfo.InvariantCulture)">
-                        <span class="log-time">@log.DateTraitement.ToTimeText()</span>
+                        <span class="log-time">@log.DateTraitement.ToTimeOnlyText()</span>
                         <span class="with-icon">
                             <LogStatusBadge Status="log.Statut" IsIconOnly="true" />
                             <span class="ellipsis">@log.NomComposant</span>

@@ -64,9 +64,9 @@
 
     private string ButtonText => (From, To) switch
     {
-        ({ } from, { } to) => $"{from.ToDayText()} – {to.ToDayText()}",
-        ({ } from, null) => $"Depuis le {from.ToDayText()}",
-        (null, { } to) => $"Jusqu'au {to.ToDayText()}",
+        ({ } from, { } to) => $"{from.ToDayOnlyText()} – {to.ToDayOnlyText()}",
+        ({ } from, null) => $"Depuis le {from.ToDayOnlyText()}",
+        (null, { } to) => $"Jusqu'au {to.ToDayOnlyText()}",
         _ => Label,
     };
 

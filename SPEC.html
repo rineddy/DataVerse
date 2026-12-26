@@ -244,7 +244,7 @@ th { background: var(--surface); }
 <li><strong>Synchro :</strong> un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). La liste reste affichée et utilisable pendant la lecture, puis se met à jour sur place. Les critères, le job sélectionné et la position de défilement sont conservés. Le bouton est désactivé pendant un chargement.
 <ul>
 <li><strong>Texte :</strong> l'heure de la dernière synchro, l'icône <code>Sync</code>, puis « Synchro » : <code>14:32 ⟳ Synchro</code>.</li>
-<li><strong>Heure :</strong> au format <code>Horaire</code>, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : <code>-</code>. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.</li>
+<li><strong>Heure :</strong> au format <code>TimeOnly</code>, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : <code>-</code>. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.</li>
 </ul>
 </li>
 <li><strong>Critères de filtrage :</strong> sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
@@ -258,8 +258,8 @@ th { background: var(--surface); }
 </ul>
 </li>
 <li><strong>Colonnes</strong> <em>(provisoire)</em> : Exécuté le, Durée, Nom, Planifié. Le tableau n'a pas de ligne d'en-tête.</li>
-<li><strong>Sections :</strong> les jobs d'un même jour sont précédés d'une ligne avec la date d'exécution, au format <code>Jour</code>. Les jobs sans date sont sous « Non exécutés », à la fin.</li>
-<li><strong>Exécuté le :</strong> au format <code>Horaire</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Job.</li>
+<li><strong>Sections :</strong> les jobs d'un même jour sont précédés d'une ligne avec la date d'exécution, au format <code>DayOnly</code>. Les jobs sans date sont sous « Non exécutés », à la fin.</li>
+<li><strong>Exécuté le :</strong> au format <code>TimeOnly</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Job.</li>
 <li><strong>Durée :</strong> au format <code>Humanized</code>, précédée de l'icône <code>Chrono</code> et alignée à gauche, dans une colonne à la largeur de son contenu. En Taille-M et en Taille-S, elle passe en dessous de Exécuté le. Sans durée : la cellule est vide.</li>
 <li><strong>Nom :</strong> dans une colonne à la largeur de son contenu, sans retour à la ligne. Planifié occupe le reste, ou passe en dessous du nom en Taille-M et en Taille-S.</li>
 <li><strong>Planifié :</strong> au format <code>Date</code>, précédé de l'icône <code>Calendar</code>. Si la place manque, la date est tronquée et se termine par « … ». Sans date : <code>-</code>, sans icône.</li>
@@ -271,7 +271,7 @@ th { background: var(--surface); }
 <h4 id="calendrier-de-la-période">Calendrier de la période</h4>
 <p>Il est identique dans les filtres des jobs et des logs, sauf le libellé sans période : « Période d'exécution » ou « Période du log ».</p>
 <ul>
-<li><strong>Bouton :</strong> l'icône <code>Calendar</code>, puis la période au format <code>Période</code>, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».</li>
+<li><strong>Bouton :</strong> l'icône <code>Calendar</code>, puis la période au format <code>Period</code>, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».</li>
 <li><strong>Ouverture :</strong> sous le bouton, par-dessus la page, sur le mois du premier jour de la période, ou à défaut du dernier. Sans période : le mois en cours.</li>
 <li><strong>Contenu :</strong> un seul mois, semaines du lundi au dimanche, avec <code>‹</code> et <code>›</code> pour changer de mois. Le jour actuel est encadré.</li>
 <li><strong>Choix :</strong> le premier clic choisit le premier jour, et la liste montre aussitôt les éléments depuis ce jour. Le second clic choisit le dernier jour et ferme le calendrier. Si le second jour est avant le premier, ils sont échangés ; deux clics sur le même jour ne gardent que lui. Quand la période est complète, un nouveau clic en commence une autre.</li>
@@ -305,8 +305,8 @@ th { background: var(--surface); }
 </ul>
 </li>
 <li><strong>Colonnes</strong> <em>(provisoire)</em> : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.</li>
-<li><strong>Sections :</strong> les logs d'un même jour sont précédés d'une ligne avec la date, au format <code>Jour</code>.</li>
-<li><strong>Date :</strong> au format <code>Horaire</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.</li>
+<li><strong>Sections :</strong> les logs d'un même jour sont précédés d'une ligne avec la date, au format <code>DayOnly</code>.</li>
+<li><strong>Date :</strong> au format <code>TimeOnly</code>, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.</li>
 <li><strong>Composant :</strong> dans une colonne à la largeur de son contenu, sans retour à la ligne.</li>
 <li><strong>Commentaire :</strong> dans la couleur <code>MutedText</code>. Il occupe toute la place restante, sur une seule ligne. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.</li>
 <li><strong>Application :</strong> en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.</li>
@@ -617,19 +617,19 @@ th { background: var(--surface); }
 <td>Planifié dans la liste des jobs, Exécuté le et Planifié dans le Détail du Job, Date dans le Détail du Log, survol du bouton Synchro</td>
 </tr>
 <tr>
-<td><code>Jour</code></td>
+<td><code>DayOnly</code></td>
 <td><code>yyyy-MM-dd</code></td>
 <td><code>2026-12-30</code></td>
 <td>Date de section dans les listes des jobs et des logs</td>
 </tr>
 <tr>
-<td><code>Horaire</code></td>
+<td><code>TimeOnly</code></td>
 <td><code>HH:mm</code></td>
 <td><code>23:50</code></td>
 <td>Exécuté le dans la liste des jobs, Date dans la liste des logs, bouton Synchro</td>
 </tr>
 <tr>
-<td><code>Période</code></td>
+<td><code>Period</code></td>
 <td><code>yyyy-MM-dd</code></td>
 <td><code>2026-12-30</code></td>
 <td>Bouton de période des filtres des jobs et des logs</td>

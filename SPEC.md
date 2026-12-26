@@ -75,7 +75,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 - **Titre :** « Jobs SSIS », précédé de l'icône `Jobs`, dans la couleur et à la taille du titre.
 - **Synchro :** un bouton bleu, à gauche des critères de filtrage. Les deux sont dans 2 colonnes séparées par une barre verticale sur toute la hauteur : si les critères occupent plusieurs lignes, ils restent dans leur colonne. Il relit les jobs, avec l'affichage du chargement (voir « Cas à prévoir »). La liste reste affichée et utilisable pendant la lecture, puis se met à jour sur place. Les critères, le job sélectionné et la position de défilement sont conservés. Le bouton est désactivé pendant un chargement.
   - **Texte :** l'heure de la dernière synchro, l'icône `Sync`, puis « Synchro » : `14:32 ⟳ Synchro`.
-  - **Heure :** au format `Horaire`, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
+  - **Heure :** au format `TimeOnly`, celle de la dernière synchro des jobs affichés, même faite par quelqu'un d'autre (voir « Cache »). Avant la première : `-`. Pendant une nouvelle lecture, l'heure précédente reste affichée. La date complète apparaît au survol.
 - **Critères de filtrage :** sous le titre, sur une ou plusieurs lignes selon la place. Un job est affiché s'il respecte tous les critères ; un critère vide ne filtre rien.
   - **Nom :** le nom contient le texte saisi dans le champ « Nom du job », sans tenir compte des majuscules ni des accents. La liste se met à jour pendant la saisie.
   - **Statut :** un bouton par statut, plus un pour « Sans statut », avec la même icône ou le même tiret que dans la liste et le libellé au survol. `Spinner` n'y tourne pas. Un clic, Entrée ou Espace active ou désactive le bouton. Plusieurs choix possibles : le job a l'un des statuts choisis.
@@ -84,8 +84,8 @@ Le titre reste celui de la vue quand un détail est ouvert.
   - **Aucun résultat :** « Aucun job ne correspond aux critères. »
   - **Job sélectionné masqué par un critère :** son détail reste ouvert.
 - **Colonnes** *(provisoire)* : Exécuté le, Durée, Nom, Planifié. Le tableau n'a pas de ligne d'en-tête.
-- **Sections :** les jobs d'un même jour sont précédés d'une ligne avec la date d'exécution, au format `Jour`. Les jobs sans date sont sous « Non exécutés », à la fin.
-- **Exécuté le :** au format `Horaire`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Job.
+- **Sections :** les jobs d'un même jour sont précédés d'une ligne avec la date d'exécution, au format `DayOnly`. Les jobs sans date sont sous « Non exécutés », à la fin.
+- **Exécuté le :** au format `TimeOnly`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Job.
 - **Durée :** au format `Humanized`, précédée de l'icône `Chrono` et alignée à gauche, dans une colonne à la largeur de son contenu. En Taille-M et en Taille-S, elle passe en dessous de Exécuté le. Sans durée : la cellule est vide.
 - **Nom :** dans une colonne à la largeur de son contenu, sans retour à la ligne. Planifié occupe le reste, ou passe en dessous du nom en Taille-M et en Taille-S.
 - **Planifié :** au format `Date`, précédé de l'icône `Calendar`. Si la place manque, la date est tronquée et se termine par « … ». Sans date : `-`, sans icône.
@@ -112,7 +112,7 @@ Le titre reste celui de la vue quand un détail est ouvert.
 
 Il est identique dans les filtres des jobs et des logs, sauf le libellé sans période : « Période d'exécution » ou « Période du log ».
 
-- **Bouton :** l'icône `Calendar`, puis la période au format `Période`, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».
+- **Bouton :** l'icône `Calendar`, puis la période au format `Period`, ou le libellé sans période. Avec une seule date : « Depuis le 2026-12-21 » ou « Jusqu'au 2026-12-22 ».
 - **Ouverture :** sous le bouton, par-dessus la page, sur le mois du premier jour de la période, ou à défaut du dernier. Sans période : le mois en cours.
 - **Contenu :** un seul mois, semaines du lundi au dimanche, avec `‹` et `›` pour changer de mois. Le jour actuel est encadré.
 - **Choix :** le premier clic choisit le premier jour, et la liste montre aussitôt les éléments depuis ce jour. Le second clic choisit le dernier jour et ferme le calendrier. Si le second jour est avant le premier, ils sont échangés ; deux clics sur le même jour ne gardent que lui. Quand la période est complète, un nouveau clic en commence une autre.
@@ -178,8 +178,8 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
   - **Aucun résultat :** « Aucun log ne correspond aux critères. »
   - **Log sélectionné masqué par un critère :** son détail reste ouvert.
 - **Colonnes** *(provisoire)* : Date, Composant, Commentaire, Application. Le tableau n'a pas de ligne d'en-tête.
-- **Sections :** les logs d'un même jour sont précédés d'une ligne avec la date, au format `Jour`.
-- **Date :** au format `Horaire`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.
+- **Sections :** les logs d'un même jour sont précédés d'une ligne avec la date, au format `DayOnly`.
+- **Date :** au format `TimeOnly`, dans la même colonne que la date de section. Les deux sont alignées à droite, et la colonne a la largeur de son contenu. La date complète est dans le Détail du Log.
 - **Composant :** dans une colonne à la largeur de son contenu, sans retour à la ligne.
 - **Commentaire :** dans la couleur `MutedText`. Il occupe toute la place restante, sur une seule ligne. S'il est trop long, il est tronqué et se termine par « … » ; il est entier dans le Détail du Log.
 - **Application :** en dernier, dans une colonne à la largeur de son contenu, sans retour à la ligne.
@@ -379,9 +379,9 @@ Si les animations réduites sont activées dans le système, `Spin` et `Progress
 | Nom | Format | Exemple | Usages |
 |---|---|---|---|
 | `Date` | `yyyy-MM-dd HH:mm` | `2026-12-30 23:50` | Planifié dans la liste des jobs, Exécuté le et Planifié dans le Détail du Job, Date dans le Détail du Log, survol du bouton Synchro |
-| `Jour` | `yyyy-MM-dd` | `2026-12-30` | Date de section dans les listes des jobs et des logs |
-| `Horaire` | `HH:mm` | `23:50` | Exécuté le dans la liste des jobs, Date dans la liste des logs, bouton Synchro |
-| `Période` | `yyyy-MM-dd` | `2026-12-30` | Bouton de période des filtres des jobs et des logs |
+| `DayOnly` | `yyyy-MM-dd` | `2026-12-30` | Date de section dans les listes des jobs et des logs |
+| `TimeOnly` | `HH:mm` | `23:50` | Exécuté le dans la liste des jobs, Date dans la liste des logs, bouton Synchro |
+| `Period` | `yyyy-MM-dd` | `2026-12-30` | Bouton de période des filtres des jobs et des logs |
 
 ### Formatage des durées
 
