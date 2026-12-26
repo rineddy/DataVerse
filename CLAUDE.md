@@ -66,7 +66,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/SyncedListCache.cs`, `Shared/SyncedList.cs` | Dernière liste lue et son heure, gardées en mémoire pour tous les utilisateurs |
 | `Shared/SyncButton.razor` | Bouton Synchro, avec l'heure de la dernière lecture |
 | `Shared/PeriodPicker.razor` | Bouton de période et son calendrier, pour les filtres |
-| `Shared/SynchroIndicator.razor` | Texte et barre de progression affichés pendant la lecture d'une liste |
+| `Shared/SynchroIndicator.razor` | Barre de progression affichée sous le bouton Synchro pendant la lecture d'une liste |
 | `Shared/NotFoundPage.razor` | Page des adresses inconnues |
 | `Shared/IconShapes.cs`, `Shared/IconOnly.razor` | Tracés des icônes, copiés de « Icônes SVG » dans `SPEC.md`, et leur affichage |
 | `Shared/Database.cs` | Accès à `dataverse.db` (SQLite), réservé à l'état de l'application, comme les historiques. Pas encore utilisé. Les jobs et les logs viennent de SQL Server |

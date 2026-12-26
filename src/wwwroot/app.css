@@ -60,7 +60,7 @@ h1 .icon { width: 1em; height: 1em; }
 .icon .spinner { transform-box: view-box; transform-origin: 8px 8px; animation: spin 1s linear infinite; }
 .icon.static .spinner { animation: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .icon .spinner { animation-duration: 4s; } }
+@media (prefers-reduced-motion: reduce) { .icon .spinner { animation-duration: 2s; } }
 
 .status-running { color: var(--running); }
 .status-success { color: var(--success); }
@@ -71,26 +71,23 @@ h1 .icon { width: 1em; height: 1em; }
 .missing-value { display: inline-block; flex: none; width: 16px; color: var(--text); text-align: center; }
 .ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Chargement : le contenu est calé en bas, il glisse avec la zone qui s'agrandit ou se réduit.
-   Fermée, la zone annule avec -12px l'espace qui la sépare du filtre. */
+/* Chargement : bulle ancrée sous le bouton Synchro, de la même largeur, par-dessus la liste */
+.sync { position: relative; }
 .loading {
-    display: flex; flex-flow: wrap; flex: none; align-content: end; align-items: center; gap: 12px; overflow: hidden; white-space: nowrap;
-    height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; visibility: hidden;
-    transition: all var(--hide-bar);
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; width: 100%; padding: 5px;
+    background: var(--surface); border-radius: 6px;
+    opacity: 0; visibility: hidden; translate: 0 -8px; transition: all var(--hide-bar);
 }
-.loading.open {
-    height: 40px; margin-top: 0; padding-bottom: 8px; opacity: 1; visibility: visible;
-    transition: all var(--show-bar);
-}
-/* Départ de ShowBar quand la zone est ouverte dès l'affichage de la page */
-@starting-style { .loading.open { height: 0; margin-top: -12px; padding-bottom: 0; opacity: 0; } }
+.loading.open { opacity: 1; visibility: visible; translate: 0; transition: all var(--show-bar); }
+/* Départ de ShowBar quand la bulle est ouverte dès l'affichage de la page */
+@starting-style { .loading.open { opacity: 0; translate: 0 -8px; } }
 @media (prefers-reduced-motion: reduce) { .loading, .loading.open { transition-duration: 0s; } }
 /* Durée inconnue : un segment parcourt la barre en boucle */
-.progress-bar { flex: 1; min-width: 0; height: 6px; overflow: hidden; background: var(--border); border-radius: 3px; }
-.progress-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); border-radius: 3px; animation: progress 1.5s linear infinite; }
+.progress-bar { height: 6px; overflow: hidden; background: var(--border); border-radius: 3px; }
+.progress-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); border-radius: 3px; animation: progress 0.5s linear infinite; }
 @keyframes progress { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
 .loading:not(.open) .progress-bar::before { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .progress-bar::before { animation-duration: 4s; } }
+@media (prefers-reduced-motion: reduce) { .progress-bar::before { animation-duration: 2s; } }
 
 /* Liste défilante : le cadre donne la hauteur de la zone (100cqh) à la dernière section */
 .selectable-list { flex: 1; min-height: 0; margin: 0 -16px; container-type: size; }
@@ -121,7 +118,8 @@ h1 .icon { width: 1em; height: 1em; }
 
 /* Filtres des jobs et des logs */
 .filter { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
-.filter:disabled { opacity: 0.5; }
+/* Pas tout le filtre : la barre de progression garde ses couleurs */
+.filter:disabled :is(.sync-button, .filter-criteria) { opacity: 0.5; }
 .filter:disabled * { cursor: default; }
 .filter-name, .filter-status, .period-button { height: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .sync-button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: var(--action); border: 0; border-radius: 6px; white-space: nowrap; }

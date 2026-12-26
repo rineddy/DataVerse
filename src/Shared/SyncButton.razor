@@ -1,24 +1,29 @@
-@* Bouton qui relit une liste, avec l'heure de la dernière lecture. *@
-<button type="button" class="sync-button" title="@SyncTitle" disabled="@IsDisabled" @onclick="SyncRequested">
-    <span class="sync-time">
-        @if (LastSyncDate is { } date)
-        {
-            @date.ToTimeOnlyText()
-        }
-        else
-        {
-            <MissingValue />
-        }
-    </span>
-    <IconOnly Shape="@IconShapes.Sync" />Synchro
-</button>
+@* Bouton qui relit une liste, avec l'heure de la dernière lecture et la barre de progression en dessous. *@
+<div class="sync">
+    <button type="button" class="sync-button" title="@SyncTitle" disabled="@IsSyncing" @onclick="SyncRequested">
+        <span class="sync-time">
+            @if (LastSyncDate is { } date)
+            {
+                @date.ToTimeOnlyText()
+            }
+            else
+            {
+                <MissingValue />
+            }
+        </span>
+        <IconOnly Shape="@IconShapes.Sync" />Synchro
+    </button>
+    <SynchroIndicator IsVisible="IsSyncing" />
+</div>
 
 @code {
     /// <summary>Heure de la liste affichée, ou <c>null</c> avant la première.</summary>
     [Parameter, EditorRequired] public DateTime? LastSyncDate { get; set; }
 
     [Parameter] public EventCallback SyncRequested { get; set; }
-    [Parameter] public bool IsDisabled { get; set; }
+
+    /// <summary>Vrai pendant une lecture.</summary>
+    [Parameter] public bool IsSyncing { get; set; }
 
     private string? SyncTitle => LastSyncDate is { } date ? $"Dernière synchro : {date.ToDateText()}" : null;
 }

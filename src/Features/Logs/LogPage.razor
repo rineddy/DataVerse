@@ -10,8 +10,6 @@
 <LogFilter Criteria="_criteria" CriteriaChanged="ChangeCriteria" SyncRequested="SyncAsync" LastSyncDate="_lastSyncDate"
            IsSyncing="_isSyncing" IsDisabled="!HasLoaded" />
 
-<SynchroIndicator IsVisible="_isSyncing" />
-
 @if (HasLoaded)
 {
     @if (_logs.Count == 0)

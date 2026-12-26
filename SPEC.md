@@ -241,13 +241,13 @@ Il est identique dans les filtres des jobs et des logs, sauf le libellé sans p�
 | Cas | Affichage |
 |---|---|
 | Liste vide | « Aucun job. » ou « Aucun log. » dans le MainPanel, quand la source ne contient rien |
-| Chargement | Dans le MainPanel, sous le filtre : le texte « Synchro des données » à gauche, puis une barre de progression sur le reste de la largeur. Ils apparaissent avec `ShowBar` et disparaissent avec `HideBar` (voir « Animations ») |
+| Chargement | Une barre de progression, seule et sans texte, dans une bulle ancrée sous le bouton Synchro comme une infobulle : alignée sur son bord gauche et de la même largeur. Elle est par-dessus la page et ne déplace pas la liste. Elle apparaît avec `ShowBar` et disparaît avec `HideBar` (voir « Animations ») |
 | SQL Server inaccessible *(provisoire)* | Message d'erreur et bouton « Réessayer » dans le MainPanel |
 
 La barre de progression n'indique pas de pourcentage, car la durée de la lecture n'est pas connue : un segment la parcourt avec `Progress` (voir « Animations »).
 
-- **Première lecture**, quand il n'y a encore rien à afficher : la barre est à la place de la liste. Le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
-- **Synchro suivante :** la barre est au-dessus de la liste. La liste, le filtre et le détail restent affichés et utilisables ; seul le bouton Synchro est désactivé.
+- **Première lecture**, quand il n'y a encore rien à afficher : la zone de la liste est vide. Le titre et le filtre de la vue sont affichés, mais le filtre est désactivé. Si l'adresse désigne un élément, le DetailPanel est affiché mais reste vide jusqu'à la fin du chargement.
+- **Synchro suivante :** la liste, le filtre et le détail restent affichés et utilisables ; seul le bouton Synchro est désactivé.
 
 ## Présentation
 
@@ -260,7 +260,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 | **Traits** | `Border` | `#3a3d42` | Séparation des colonnes et des lignes de tableau, barres des détails, bordure des champs, des boutons et du calendrier du filtre, barre qui suit le bouton Synchro, fond de la barre de progression |
 | | `Focus` | `#8ab8ff` | Contour de la ligne sélectionnée au clavier, du champ, du bouton ou du jour actif du filtre |
 | **Fonds** | `Background` | `#121212` | MainPanel et DetailPanel |
-| | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre |
+| | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre, bulle de la barre de progression |
 | | `Hover` | `#3a3d42` | Lien de la SideBar survolé, bouton ou jour du filtre survolé |
 | | `Action` | `#1f5fbf` | Bouton Synchro |
 | | `ActionHover` | `#2a6fd6` | Bouton Synchro survolé |
@@ -364,15 +364,15 @@ Chrono             Calendar           Sync
 | Nom | Animation | Usages |
 |---|---|---|
 | `Spin` | Rotation autour du centre de l'icône, dans le sens des aiguilles d'une montre : un tour par seconde, en boucle, à vitesse constante | Icône `Spinner` des statuts En cours et Nouvel essai, dans la liste des jobs et le Détail du Job, mais pas dans le filtre |
-| `Progress` | Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 1,5 seconde, en boucle, à vitesse constante | Barre de progression pendant un chargement |
-| `ShowBar` | Dès le début de la lecture, la zone glisse vers le bas depuis le filtre en 0,2 seconde, avec un fondu, et pousse la liste progressivement. Courbe `easeOutCubic` : départ rapide, puis ralentissement | Texte « Synchro des données » et barre de progression |
-| `HideBar` | Dès la fin de la lecture, la zone remonte vers le filtre en 0,2 seconde, avec un fondu, et la liste remonte progressivement. Courbe `easeOutCubic` | Texte « Synchro des données » et barre de progression |
+| `Progress` | Un segment, large de 30 % de la barre, la parcourt de gauche à droite en 0,5 seconde, en boucle, à vitesse constante | Barre de progression pendant un chargement |
+| `ShowBar` | Dès le début de la lecture, la bulle glisse de quelques pixels vers le bas depuis le bouton Synchro en 0,2 seconde, avec un fondu. Courbe `easeOutCubic` : départ rapide, puis ralentissement | Bulle de la barre de progression |
+| `HideBar` | Dès la fin de la lecture, la bulle remonte vers le bouton Synchro en 0,2 seconde, avec un fondu. Courbe `easeOutCubic` | Bulle de la barre de progression |
 | `ShowDetail` | Le panneau glisse depuis la droite, ou depuis le bas en Taille-S, en 0,2 seconde, avec un fondu. La liste prend sa taille finale dès le début, pour rester fluide et garder la ligne sélectionnée visible. Courbe `easeOutCubic` | DetailPanel, quand une ligne est sélectionnée |
 | `HideDetail` | Le panneau repart vers la droite, ou vers le bas en Taille-S, en 0,2 seconde, avec un fondu. Son contenu reste affiché pendant qu'il glisse. La liste reprend sa place à la fin, ou progressivement en Taille-S. Courbe `easeOutCubic` | DetailPanel, quand il n'y a plus de sélection |
 
 Le DetailPanel ne glisse pas quand on passe d'une ligne à l'autre, quand on change de vue, ni quand la page s'ouvre directement sur un détail.
 
-Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 4 secondes par tour ou par passage. Avec les quatre autres, la zone ou le panneau apparaît et disparaît d'un coup, sans glisser.
+Si les animations réduites sont activées dans le système, `Spin` et `Progress` ralentissent : 2 secondes par tour ou par passage. Avec les quatre autres, la bulle ou le panneau apparaît et disparaît d'un coup, sans glisser.
 
 ### Formatage des dates
 
