@@ -4,7 +4,7 @@ namespace DataVerse.Features.Jobs;
 internal static class DurationFormats
 {
     /// <summary>Exemple : <c>11:00:01</c>. Les heures dépassent 24 si besoin.</summary>
-    public static string ToTimeSpanText(this TimeSpan duration) =>
+    public static string ToDurationText(this TimeSpan duration) =>
         $"{(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00}";
 
     /// <summary>Exemples : <c>4H 3min</c>, <c>10min 10s</c>, <c>5s</c>.</summary>

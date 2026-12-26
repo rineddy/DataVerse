@@ -18,7 +18,7 @@
                 <dt>Exécuté le</dt>
                 <dd>@ValueWithIcon((Job.LastRunDate?.ToDateText(), IconShapes.Jobs))</dd>
                 <dt>Durée</dt>
-                <dd>@ValueWithIcon((Job.LastRunDuration?.ToTimeSpanText(), IconShapes.Chrono))</dd>
+                <dd>@ValueWithIcon((Job.LastRunDuration?.ToDurationText(), IconShapes.Chrono))</dd>
                 <dt>Statut</dt>
                 <dd><JobStatusBadge Status="Job.LastStatus" /></dd>
                 <hr />

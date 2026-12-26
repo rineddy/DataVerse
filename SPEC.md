@@ -387,7 +387,7 @@ Si les animations réduites sont activées dans le système, `Spin` et `Progress
 
 | Nom | Format | Usages |
 |---|---|---|
-| `TimeSpan` | `11:00:01` | Durée dans le Détail du Job |
+| `Duration` | `11:00:01` | Durée dans le Détail du Job |
 | `Humanized` | `4H 3min` / `10min 10s` / `5s` | Durée dans la liste des jobs |
 
 `Humanized` affiche les deux plus grandes unités, sans celles à zéro : `2H` et non `2H 0min`. Les secondes sont ignorées à partir d'une heure.
