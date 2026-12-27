@@ -42,6 +42,8 @@ th { background: var(--surface); }
 <a class="level-2" href="#spécification">Spécification</a>
 <a class="level-3" href="#générer-la-doc-html">Générer la doc HTML</a>
 <a class="level-2" href="#commandes">Commandes</a>
+<a class="level-3" href="#utiliser-vs-code">Utiliser VS Code</a>
+<a class="level-3" href="#utiliser-un-terminal-agentique-claude-gemini">Utiliser un terminal agentique (Claude, Gemini)</a>
 <a class="level-2" href="#contraintes-techniques">Contraintes techniques</a>
 <a class="level-2" href="#architecture--vertical-slices">Architecture : vertical slices</a>
 <a class="level-3" href="#ajouter-une-fonctionnalité">Ajouter une fonctionnalité</a>
@@ -79,15 +81,13 @@ th { background: var(--surface); }
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
-<table style="--other-columns: 5">
+<table style="--other-columns: 3">
 <thead>
 <tr>
-<th>Action</th>
+<th>Tâche du projet</th>
 <th>Configuration</th>
 <th>Débogueur</th>
-<th>Terminal : commande</th>
-<th>VS Code : raccourci</th>
-<th>VS Code : menu</th>
+<th>Commande</th>
 </tr>
 </thead>
 <tbody>
@@ -96,49 +96,112 @@ th { background: var(--surface); }
 <td>Debug</td>
 <td>Non</td>
 <td><code>dotnet build src</code></td>
-<td><code>Ctrl+Maj+B</code></td>
-<td>Terminal → Run Build Task…</td>
 </tr>
 <tr>
 <td><strong>Développer</strong></td>
 <td>Debug</td>
 <td>Non, mais rechargement à chaud</td>
 <td><code>dotnet watch --project src --non-interactive</code></td>
-<td>Aucun</td>
-<td>Terminal → Run Task… → Développer</td>
 </tr>
 <tr>
 <td><strong>Déboguer</strong></td>
 <td>Debug</td>
 <td><strong>Oui</strong></td>
-<td>Aucune</td>
-<td><code>F5</code></td>
-<td>Run → Start Debugging</td>
+<td>Aucune : passer par VS Code</td>
 </tr>
 <tr>
 <td><strong>Lancer sans débogueur</strong></td>
 <td>Debug</td>
 <td>Non</td>
 <td><code>dotnet run --project src</code></td>
-<td><code>Ctrl+F5</code></td>
-<td>Run → Run Without Debugging</td>
 </tr>
 <tr>
 <td><strong>Publier</strong></td>
 <td><strong>Release</strong></td>
 <td>Non</td>
 <td><code>dotnet publish src -c Release -o publish</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Développer :</strong> l'application est sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>. La laisser tourner au lieu de publier et relancer à chaque changement.</li>
+<li><strong>Publier :</strong> fermer d'abord l'application si elle tourne depuis <code>publish</code>.</li>
+</ul>
+<p>Il n'y a pas de tests automatisés.</p>
+<h3 id="utiliser-vs-code">Utiliser VS Code</h3>
+<p>Ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</p>
+<table style="--other-columns: 2">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Raccourci</th>
+<th>Menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Ctrl+Maj+B</code></td>
+<td>Terminal → Run Build Task…</td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Développer</td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td><code>F5</code></td>
+<td>Run → Start Debugging</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Ctrl+F5</code></td>
+<td>Run → Run Without Debugging</td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
 <td>Aucun</td>
 <td>Terminal → Run Task… → Publier</td>
 </tr>
 </tbody>
 </table>
+<h3 id="utiliser-un-terminal-agentique-claude-gemini">Utiliser un terminal agentique (Claude, Gemini)</h3>
+<p>Lancer <code>claude</code> ou <code>gemini</code> depuis la racine du dépôt, puis taper la demande.</p>
+<table style="--other-columns: 1">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Taper votre demande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Compiler</code></td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td><code>Développer</code></td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td>Aucune : passer par VS Code</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Lancer</code></td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td><code>Publier</code></td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>VS Code :</strong> ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</li>
-<li><strong>Développer :</strong> l'application est sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>. La laisser tourner au lieu de publier et relancer à chaque changement.</li>
-<li><strong>Publier :</strong> fermer d'abord l'application si elle tourne depuis <code>publish</code>.</li>
+<li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
+<li><strong>Gemini :</strong> il ne lit seul que <code>GEMINI.md</code>. Taper <code>@CLAUDE.md</code> au début de la session, et régénérer la doc HTML à la main, car le hook est propre à Claude Code.</li>
 </ul>
-<p>Il n'y a pas de tests automatisés.</p>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>
 <li>Le projet doit pouvoir s'ouvrir avec VS Code (<code>DataVerse.code-workspace</code>) et Visual Studio (<code>DataVerse.slnx</code>). Ces deux fichiers restent à la racine du dépôt.</li>
