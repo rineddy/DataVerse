@@ -30,10 +30,17 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 
 Prérequis : SDK .NET 10. Le code est dans `src/` ; les commandes se lancent depuis la racine du dépôt.
 
-- Compiler : `dotnet build src`
-- Développer : `dotnet watch --project src --non-interactive` (rechargement à chaud sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`). Le laisser tourner au lieu de publier et relancer à chaque changement.
-- Lancer sans rechargement : `dotnet run --project src`
-- Publier : `dotnet publish src -c Release -o publish` (fermer d'abord l'application si elle tourne depuis `publish`)
+| Action | Configuration | Débogueur | Terminal : commande | VS Code : raccourci | VS Code : menu |
+|---|---|---|---|---|---|
+| **Compiler** | Debug | Non | `dotnet build src` | `Ctrl+Maj+B` | Terminal → Run Build Task… |
+| **Développer** | Debug | Non, mais rechargement à chaud | `dotnet watch --project src --non-interactive` | Aucun | Terminal → Run Task… → Développer |
+| **Déboguer** | Debug | **Oui** | Aucune | `F5` | Run → Start Debugging |
+| **Lancer sans débogueur** | Debug | Non | `dotnet run --project src` | `Ctrl+F5` | Run → Run Without Debugging |
+| **Publier** | **Release** | Non | `dotnet publish src -c Release -o publish` | Aucun | Terminal → Run Task… → Publier |
+
+- **VS Code :** ouvrir `DataVerse.code-workspace`, et non le dossier, pour avoir ces tâches.
+- **Développer :** l'application est sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`. La laisser tourner au lieu de publier et relancer à chaque changement.
+- **Publier :** fermer d'abord l'application si elle tourne depuis `publish`.
 
 Il n'y a pas de tests automatisés.
 

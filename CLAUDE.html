@@ -79,11 +79,64 @@ th { background: var(--surface); }
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
+<table style="--other-columns: 5">
+<thead>
+<tr>
+<th>Action</th>
+<th>Configuration</th>
+<th>Débogueur</th>
+<th>Terminal : commande</th>
+<th>VS Code : raccourci</th>
+<th>VS Code : menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td>Debug</td>
+<td>Non</td>
+<td><code>dotnet build src</code></td>
+<td><code>Ctrl+Maj+B</code></td>
+<td>Terminal → Run Build Task…</td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td>Debug</td>
+<td>Non, mais rechargement à chaud</td>
+<td><code>dotnet watch --project src --non-interactive</code></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Développer</td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td>Debug</td>
+<td><strong>Oui</strong></td>
+<td>Aucune</td>
+<td><code>F5</code></td>
+<td>Run → Start Debugging</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td>Debug</td>
+<td>Non</td>
+<td><code>dotnet run --project src</code></td>
+<td><code>Ctrl+F5</code></td>
+<td>Run → Run Without Debugging</td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td><strong>Release</strong></td>
+<td>Non</td>
+<td><code>dotnet publish src -c Release -o publish</code></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Publier</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Compiler : <code>dotnet build src</code></li>
-<li>Développer : <code>dotnet watch --project src --non-interactive</code> (rechargement à chaud sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>). Le laisser tourner au lieu de publier et relancer à chaque changement.</li>
-<li>Lancer sans rechargement : <code>dotnet run --project src</code></li>
-<li>Publier : <code>dotnet publish src -c Release -o publish</code> (fermer d'abord l'application si elle tourne depuis <code>publish</code>)</li>
+<li><strong>VS Code :</strong> ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</li>
+<li><strong>Développer :</strong> l'application est sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>. La laisser tourner au lieu de publier et relancer à chaque changement.</li>
+<li><strong>Publier :</strong> fermer d'abord l'application si elle tourne depuis <code>publish</code>.</li>
 </ul>
 <p>Il n'y a pas de tests automatisés.</p>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
