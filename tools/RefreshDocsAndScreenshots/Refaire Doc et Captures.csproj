@@ -1,0 +1,24 @@
+<!-- Projet sans code : le compiler dans Visual Studio (Build → Build Refaire Doc et Captures) lance tools/GenerateScreenshots.cs. Exclu de la compilation de la solution dans DataVerse.slnx. -->
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Sans cela, Visual Studio croit le projet à jour et ne lance rien. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- Remplace la compilation. Les variables de MSBuild sont effacées pour ne pas perturber le « dotnet » lancé,
+       et les processus persistants sont désactivés, car Exec attendrait leur fin. -->
+  <Target Name="Build">
+    <Exec Command="set MSBuildSDKsPath=&amp;set MSBUILD_EXE_PATH=&amp;set MSBuildExtensionsPath=&amp;dotnet run --file tools/GenerateScreenshots.cs"
+          WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
+          EnvironmentVariables="MSBUILDDISABLENODEREUSE=1;UseSharedCompilation=false"
+          StandardOutputImportance="high"
+          StdOutEncoding="utf-8"
+          StdErrEncoding="utf-8" />
+  </Target>
+</Project>

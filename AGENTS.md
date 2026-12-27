@@ -74,7 +74,6 @@ Ouvrir `DataVerse.code-workspace`, et non le dossier, pour avoir ces tâches.
 | **Déboguer** | `F5` | Run → Start Debugging |
 | **Lancer sans débogueur** | `Ctrl+F5` | Run → Run Without Debugging |
 | **Publier** | Aucun | Terminal → Run Task… → Publier |
-| **Refaire la doc HTML** | Aucun | Terminal → Run Task… → Refaire la doc HTML |
 | **Refaire la doc HTML avec les captures** | Aucun | Terminal → Run Task… → Refaire la doc HTML avec les captures |
 
 ### Utiliser Visual Studio
@@ -88,11 +87,11 @@ Ouvrir `DataVerse.slnx` avec Visual Studio 2026, nécessaire pour .NET 10.
 | **Déboguer** | `F5` | Debug → Start Debugging |
 | **Lancer sans débogueur** | `Ctrl+F5` | Debug → Start Without Debugging |
 | **Publier** | Aucun | Build → Publish DataVerse, profil `Publier`, bouton Publish |
-| **Refaire la doc HTML** | Aucun | Aucun : taper la commande dans View → Terminal |
-| **Refaire la doc HTML avec les captures** | Aucun | Aucun : taper la commande dans View → Terminal |
+| **Refaire la doc HTML avec les captures** | Aucun | Sélectionner le projet `Refaire Doc et Captures`, puis Build → Build Refaire Doc et Captures |
 
-- **Commandes à taper :** celles du premier tableau, depuis la racine du dépôt.
+- **Commande à taper :** celle du premier tableau, depuis la racine du dépôt.
 - **Publier :** le profil est `src/Properties/PublishProfiles/Publier.pubxml`. Il donne le même résultat que la commande.
+- **Refaire la doc avec les captures :** `Refaire Doc et Captures` est un projet sans code, dans le dossier `Documentation` de l'Explorateur de solutions et dans `tools/RefreshDocsAndScreenshots/`. Le compiler lance l'outil. `DataVerse.slnx` l'exclut de la compilation de la solution, pour que `Ctrl+Maj+B` ne le lance pas.
 
 ## Contraintes techniques
 

@@ -2,6 +2,9 @@
   <Folder Name="/Documentation/">
     <File Path="AGENTS.md" />
     <File Path="SPEC.md" />
+    <Project Path="tools/RefreshDocsAndScreenshots/Refaire Doc et Captures.csproj">
+      <Build Project="false" />
+    </Project>
   </Folder>
-  <Project Path="src/DataVerse.csproj" />
+  <Project Path="src/DataVerse.csproj" DefaultStartup="true" />
 </Solution>
