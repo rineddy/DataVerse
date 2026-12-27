@@ -131,6 +131,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/Database.cs` | Accès à `dataverse.db` (SQLite), réservé à l'état de l'application, comme les historiques. Pas encore utilisé. Les jobs et les logs viennent de SQL Server |
 | `Shared/AppExtensions.cs` | Adresses affichées, ouverture du navigateur |
 | `wwwroot/app.css` | Styles |
+| `wwwroot/favicon.svg` | Icône de l'onglet du navigateur |
 
 `JobSamples` et `LogSamples` contiennent les jeux de données fictifs de `SPEC.md`. `JobStore` et `LogStore` les lisent, en attendant la vraie source, et gardent le résultat dans un `SyncedListCache`.
 
