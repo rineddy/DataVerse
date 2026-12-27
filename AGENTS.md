@@ -13,11 +13,11 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 
 ### Générer la doc HTML
 
-`SPEC.html` et `CLAUDE.html` sont générés à partir de `SPEC.md` et `CLAUDE.md` par `tools/GenerateHtml.cs` : ne pas les modifier.
+`SPEC.html` et `AGENTS.html` sont générés à partir de `SPEC.md` et `AGENTS.md` par `tools/GenerateHtml.cs` : ne pas les modifier.
 
 - **Commande :** `dotnet run --file tools/GenerateHtml.cs`, depuis la racine du dépôt.
-- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` ou `CLAUDE.md` a changé.
-- **À la main :** après une modification de `SPEC.md` ou de `CLAUDE.md` faite sans Claude Code, ou après une modification de `tools/GenerateHtml.cs`, que le hook ne détecte pas.
+- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` ou `AGENTS.md` a changé.
+- **À la main :** après une modification de `SPEC.md` ou de `AGENTS.md` faite sans Claude Code, ou après une modification de `tools/GenerateHtml.cs`, que le hook ne détecte pas.
 - **Mise en page :** elle se change dans `tools/GenerateHtml.cs`, en respectant ces règles :
   - La page prend toute la largeur de la fenêtre.
   - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
@@ -55,9 +55,9 @@ Ouvrir `DataVerse.code-workspace`, et non le dossier, pour avoir ces tâches.
 | **Lancer sans débogueur** | `Ctrl+F5` | Run → Run Without Debugging |
 | **Publier** | Aucun | Terminal → Run Task… → Publier |
 
-### Utiliser un terminal agentique (Claude, Gemini)
+### Utiliser un terminal agentique (Claude, Gemini, Copilot)
 
-Lancer `claude` ou `gemini` depuis la racine du dépôt, puis taper la demande.
+Lancer `claude`, `gemini` ou `copilot` depuis la racine du dépôt, puis taper la demande.
 
 | Tâche du projet | Taper votre demande |
 |---|---|
@@ -68,7 +68,8 @@ Lancer `claude` ou `gemini` depuis la racine du dépôt, puis taper la demande.
 | **Publier** | `Publier` |
 
 - **Pour l'agent :** ces mots désignent les commandes du premier tableau. Exécuter `Développer` et `Lancer` en arrière-plan, car elles ne se terminent pas.
-- **Gemini :** il ne lit seul que `GEMINI.md`. Taper `@CLAUDE.md` au début de la session, et régénérer la doc HTML à la main, car le hook est propre à Claude Code.
+- **Consignes :** Claude Code (2.1.277 ou plus récent) et Copilot lisent `AGENTS.md` seuls ; Gemini le lit grâce à `.gemini/settings.json`. Ne pas créer de `CLAUDE.md` : Claude Code le lirait à la place de `AGENTS.md`.
+- **Gemini et Copilot :** régénérer la doc HTML à la main, car le hook est propre à Claude Code.
 
 ## Contraintes techniques
 

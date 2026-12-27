@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Généré à partir de CLAUDE.md par tools/GenerateHtml.cs : ne pas modifier. -->
+<!-- Généré à partir de AGENTS.md par tools/GenerateHtml.cs : ne pas modifier. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -43,7 +43,7 @@ th { background: var(--surface); }
 <a class="level-3" href="#générer-la-doc-html">Générer la doc HTML</a>
 <a class="level-2" href="#commandes">Commandes</a>
 <a class="level-3" href="#utiliser-vs-code">Utiliser VS Code</a>
-<a class="level-3" href="#utiliser-un-terminal-agentique-claude-gemini">Utiliser un terminal agentique (Claude, Gemini)</a>
+<a class="level-3" href="#utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</a>
 <a class="level-2" href="#contraintes-techniques">Contraintes techniques</a>
 <a class="level-2" href="#architecture--vertical-slices">Architecture : vertical slices</a>
 <a class="level-3" href="#ajouter-une-fonctionnalité">Ajouter une fonctionnalité</a>
@@ -63,11 +63,11 @@ th { background: var(--surface); }
 <li>Ne pas trancher seul un point <em>(provisoire)</em> ou listé dans « À décider » : poser la question.</li>
 </ul>
 <h3 id="générer-la-doc-html">Générer la doc HTML</h3>
-<p><code>SPEC.html</code> et <code>CLAUDE.html</code> sont générés à partir de <code>SPEC.md</code> et <code>CLAUDE.md</code> par <code>tools/GenerateHtml.cs</code> : ne pas les modifier.</p>
+<p><code>SPEC.html</code> et <code>AGENTS.html</code> sont générés à partir de <code>SPEC.md</code> et <code>AGENTS.md</code> par <code>tools/GenerateHtml.cs</code> : ne pas les modifier.</p>
 <ul>
 <li><strong>Commande :</strong> <code>dotnet run --file tools/GenerateHtml.cs</code>, depuis la racine du dépôt.</li>
-<li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>CLAUDE.md</code> a changé.</li>
-<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>CLAUDE.md</code> faite sans Claude Code, ou après une modification de <code>tools/GenerateHtml.cs</code>, que le hook ne détecte pas.</li>
+<li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>AGENTS.md</code> a changé.</li>
+<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans Claude Code, ou après une modification de <code>tools/GenerateHtml.cs</code>, que le hook ne détecte pas.</li>
 <li><strong>Mise en page :</strong> elle se change dans <code>tools/GenerateHtml.cs</code>, en respectant ces règles :
 <ul>
 <li>La page prend toute la largeur de la fenêtre.</li>
@@ -166,8 +166,8 @@ th { background: var(--surface); }
 </tr>
 </tbody>
 </table>
-<h3 id="utiliser-un-terminal-agentique-claude-gemini">Utiliser un terminal agentique (Claude, Gemini)</h3>
-<p>Lancer <code>claude</code> ou <code>gemini</code> depuis la racine du dépôt, puis taper la demande.</p>
+<h3 id="utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</h3>
+<p>Lancer <code>claude</code>, <code>gemini</code> ou <code>copilot</code> depuis la racine du dépôt, puis taper la demande.</p>
 <table style="--other-columns: 1">
 <thead>
 <tr>
@@ -200,7 +200,8 @@ th { background: var(--surface); }
 </table>
 <ul>
 <li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
-<li><strong>Gemini :</strong> il ne lit seul que <code>GEMINI.md</code>. Taper <code>@CLAUDE.md</code> au début de la session, et régénérer la doc HTML à la main, car le hook est propre à Claude Code.</li>
+<li><strong>Consignes :</strong> Claude Code (2.1.277 ou plus récent) et Copilot lisent <code>AGENTS.md</code> seuls ; Gemini le lit grâce à <code>.gemini/settings.json</code>. Ne pas créer de <code>CLAUDE.md</code> : Claude Code le lirait à la place de <code>AGENTS.md</code>.</li>
+<li><strong>Gemini et Copilot :</strong> régénérer la doc HTML à la main, car le hook est propre à Claude Code.</li>
 </ul>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>

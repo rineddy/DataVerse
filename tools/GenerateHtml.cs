@@ -1,6 +1,6 @@
 #:package Markdig@1.8.0
 
-// Génère SPEC.html et CLAUDE.html à partir de SPEC.md et CLAUDE.md. À lancer depuis la racine du dépôt : dotnet run --file tools/GenerateHtml.cs
+// Génère SPEC.html et AGENTS.html à partir de SPEC.md et AGENTS.md. À lancer depuis la racine du dépôt : dotnet run --file tools/GenerateHtml.cs
 using System.Net;
 using System.Text;
 using Markdig;
@@ -17,7 +17,7 @@ var pipeline = new MarkdownPipelineBuilder()
     .DisableHtml()
     .Build();
 
-foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("CLAUDE", "Guide de développement") })
+foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("AGENTS", "Guide de développement") })
 {
     var document = Markdown.Parse(File.ReadAllText($"{fileName}.md"), pipeline);
 
