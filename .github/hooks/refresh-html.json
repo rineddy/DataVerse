@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "exec": "dotnet",
+        "args": ["run", "--file", "tools/RefreshHtml.cs", "--", "--if-changed"],
+        "cwd": ".",
+        "timeoutSec": 60
+      }
+    ]
+  }
+}

@@ -67,8 +67,14 @@ th { background: var(--surface); }
 <p><code>SPEC.html</code> et <code>AGENTS.html</code> sont générés à partir de <code>SPEC.md</code> et <code>AGENTS.md</code> par <code>tools/RefreshHtml.cs</code> : ne pas les modifier.</p>
 <ul>
 <li><strong>Commande :</strong> <code>dotnet run --file tools/RefreshHtml.cs</code>, depuis la racine du dépôt.</li>
-<li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>AGENTS.md</code> a changé.</li>
-<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans Claude Code, ou après une modification de <code>tools/RefreshHtml.cs</code>, que le hook ne détecte pas.</li>
+<li><strong>Automatique :</strong> un hook met la doc à jour si <code>SPEC.md</code> ou <code>AGENTS.md</code> a changé :
+<ul>
+<li>Claude Code : <code>.claude/settings.json</code>, après chaque action.</li>
+<li>Gemini : <code>.gemini/settings.json</code>, à la fin de chaque réponse.</li>
+<li>Copilot : <code>.github/hooks/refresh-html.json</code>, à la fin de chaque réponse.</li>
+</ul>
+</li>
+<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans terminal agentique, ou après une modification de <code>tools/RefreshHtml.cs</code>, que les hooks ne détectent pas.</li>
 <li><strong>Mise en page :</strong> elle se change dans <code>tools/RefreshHtml.cs</code>, en respectant ces règles :
 <ul>
 <li>La page prend toute la largeur de la fenêtre.</li>
@@ -184,7 +190,7 @@ th { background: var(--surface); }
 <ul>
 <li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
 <li><strong>Consignes :</strong> Claude Code (2.1.277 ou plus récent) et Copilot lisent <code>AGENTS.md</code> seuls ; Gemini le lit grâce à <code>.gemini/settings.json</code>. Ne pas créer de <code>CLAUDE.md</code> : Claude Code le lirait à la place de <code>AGENTS.md</code>.</li>
-<li><strong>Gemini et Copilot :</strong> taper <code>Refaire la doc</code> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code>, car le hook est propre à Claude Code.</li>
+<li><strong>Gemini et Copilot :</strong> accepter le hook du projet si l'outil le demande. S'il ne se lance pas, taper <code>Refaire la doc</code> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code>.</li>
 </ul>
 <h3 id="utiliser-vs-code">Utiliser VS Code</h3>
 <p>Ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</p>

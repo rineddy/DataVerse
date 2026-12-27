@@ -16,8 +16,11 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 `SPEC.html` et `AGENTS.html` sont générés à partir de `SPEC.md` et `AGENTS.md` par `tools/RefreshHtml.cs` : ne pas les modifier.
 
 - **Commande :** `dotnet run --file tools/RefreshHtml.cs`, depuis la racine du dépôt.
-- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` ou `AGENTS.md` a changé.
-- **À la main :** après une modification de `SPEC.md` ou de `AGENTS.md` faite sans Claude Code, ou après une modification de `tools/RefreshHtml.cs`, que le hook ne détecte pas.
+- **Automatique :** un hook met la doc à jour si `SPEC.md` ou `AGENTS.md` a changé :
+  - Claude Code : `.claude/settings.json`, après chaque action.
+  - Gemini : `.gemini/settings.json`, à la fin de chaque réponse.
+  - Copilot : `.github/hooks/refresh-html.json`, à la fin de chaque réponse.
+- **À la main :** après une modification de `SPEC.md` ou de `AGENTS.md` faite sans terminal agentique, ou après une modification de `tools/RefreshHtml.cs`, que les hooks ne détectent pas.
 - **Mise en page :** elle se change dans `tools/RefreshHtml.cs`, en respectant ces règles :
   - La page prend toute la largeur de la fenêtre.
   - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
@@ -61,7 +64,7 @@ Lancer `claude`, `gemini` ou `copilot` depuis la racine du dépôt, puis taper l
 
 - **Pour l'agent :** ces mots désignent les commandes du premier tableau. Exécuter `Développer` et `Lancer` en arrière-plan, car elles ne se terminent pas.
 - **Consignes :** Claude Code (2.1.277 ou plus récent) et Copilot lisent `AGENTS.md` seuls ; Gemini le lit grâce à `.gemini/settings.json`. Ne pas créer de `CLAUDE.md` : Claude Code le lirait à la place de `AGENTS.md`.
-- **Gemini et Copilot :** taper `Refaire la doc` après une modification de `SPEC.md` ou de `AGENTS.md`, car le hook est propre à Claude Code.
+- **Gemini et Copilot :** accepter le hook du projet si l'outil le demande. S'il ne se lance pas, taper `Refaire la doc` après une modification de `SPEC.md` ou de `AGENTS.md`.
 
 ### Utiliser VS Code
 

@@ -1,6 +1,7 @@
 #:package Markdig@1.8.0
 
 // Génère SPEC.html et AGENTS.html à partir de SPEC.md et AGENTS.md. À lancer depuis la racine du dépôt : dotnet run --file tools/RefreshHtml.cs
+// Avec « -- --if-changed », pour les hooks : seulement les pages plus anciennes que leur fichier .md.
 using System.Net;
 using System.Text;
 using Markdig;
@@ -19,6 +20,11 @@ var pipeline = new MarkdownPipelineBuilder()
 
 foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("AGENTS", "Guide de développement") })
 {
+    if (args.Contains("--if-changed") && File.GetLastWriteTimeUtc($"{fileName}.html") > File.GetLastWriteTimeUtc($"{fileName}.md"))
+    {
+        continue;
+    }
+
     var document = Markdown.Parse(File.ReadAllText($"{fileName}.md"), pipeline);
 
     // Pour le CSS : la dernière colonne des tableaux prend le reste de la largeur.
