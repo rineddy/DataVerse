@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 0; if ! [ SPEC.html -nt SPEC.md ] || ! [ CLAUDE.html -nt CLAUDE.md ]; then dotnet run --file tools/GenerateHtml.cs >&2 || exit 2; fi",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 0; if ! [ SPEC.html -nt SPEC.md ] || ! [ AGENTS.html -nt AGENTS.md ]; then dotnet run --file tools/RefreshHtml.cs >&2 || exit 2; fi",
             "timeout": 60,
             "statusMessage": "Mise à jour de la doc HTML..."
           }

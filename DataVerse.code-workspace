@@ -33,6 +33,22 @@
         "args": ["publish", "src", "-c", "Release", "-o", "publish"],
         "options": { "cwd": "${workspaceFolder}" },
         "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "Refaire la doc HTML",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["run", "--file", "tools/RefreshHtml.cs"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "Refaire la doc HTML et les captures",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["run", "--file", "tools/RefreshHtmlAndCaptures.cs"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": "$msCompile"
       }
     ]
   },

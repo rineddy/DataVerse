@@ -1,6 +1,6 @@
 # DataVerse
 
-Ce document est la **spécification** de l'application : il décrit ce qu'elle doit faire. Les choix techniques et les règles de code sont dans `CLAUDE.md`.
+Ce document est la **spécification** de l'application : il décrit ce qu'elle doit faire. Les choix techniques et les règles de code sont dans `AGENTS.md`.
 
 Les éléments marqués *(provisoire)* sont des hypothèses à confirmer.
 

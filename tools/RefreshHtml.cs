@@ -1,6 +1,7 @@
 #:package Markdig@1.8.0
 
-// Génère SPEC.html et CLAUDE.html à partir de SPEC.md et CLAUDE.md. À lancer depuis la racine du dépôt : dotnet run --file tools/GenerateHtml.cs
+// Génère SPEC.html et AGENTS.html à partir de SPEC.md et AGENTS.md. À lancer depuis la racine du dépôt : dotnet run --file tools/RefreshHtml.cs
+// Avec « -- --if-changed », pour les hooks : seulement les pages plus anciennes que leur fichier .md.
 using System.Net;
 using System.Text;
 using Markdig;
@@ -17,8 +18,13 @@ var pipeline = new MarkdownPipelineBuilder()
     .DisableHtml()
     .Build();
 
-foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("CLAUDE", "Guide de développement") })
+foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("AGENTS", "Guide de développement") })
 {
+    if (args.Contains("--if-changed") && File.GetLastWriteTimeUtc($"{fileName}.html") > File.GetLastWriteTimeUtc($"{fileName}.md"))
+    {
+        continue;
+    }
+
     var document = Markdown.Parse(File.ReadAllText($"{fileName}.md"), pipeline);
 
     // Pour le CSS : la dernière colonne des tableaux prend le reste de la largeur.
@@ -41,7 +47,7 @@ foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("CLAU
         parent[parent.IndexOf(drawing)] = new HtmlBlock(null) { Lines = new($"<div class=\"icons\">{string.Concat(figures)}</div>") };
     }
 
-    // Les maquettes en caractères sont remplacées par les captures prises par tools/GenerateScreenshots.cs, d'après le titre qui les précède.
+    // Les maquettes en caractères sont remplacées par les captures prises par tools/RefreshHtmlAndCaptures.cs, d'après le titre qui les précède.
     var screens = new Dictionary<string, string>
     {
         ["Jobs SSIS"] = "jobs",
@@ -59,7 +65,7 @@ foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("CLAU
         }
         else if (block is FencedCodeBlock && screens.TryGetValue(title, out var screen))
         {
-            var image = Convert.ToBase64String(File.ReadAllBytes($"tools/screens/{screen}.png"));
+            var image = Convert.ToBase64String(File.ReadAllBytes($"tools/captures/{screen}.png"));
             document[document.IndexOf(block)] = new HtmlBlock(null) { Lines = new($"<img class=\"screen\" alt=\"Capture : {WebUtility.HtmlEncode(title)}\" src=\"data:image/png;base64,{image}\">") };
         }
     }
@@ -72,7 +78,7 @@ foreach (var (fileName, pageTitle) in new[] { ("SPEC", "Spécification"), ("CLAU
 
     var html = $$"""
         <!DOCTYPE html>
-        <!-- Généré à partir de {{fileName}}.md par tools/GenerateHtml.cs : ne pas modifier. -->
+        <!-- Généré à partir de {{fileName}}.md par tools/RefreshHtml.cs : ne pas modifier. -->
         <html lang="fr">
         <head>
         <meta charset="utf-8">

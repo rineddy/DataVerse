@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Généré à partir de CLAUDE.md par tools/GenerateHtml.cs : ne pas modifier. -->
+<!-- Généré à partir de AGENTS.md par tools/RefreshHtml.cs : ne pas modifier. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -42,6 +42,9 @@ th { background: var(--surface); }
 <a class="level-2" href="#spécification">Spécification</a>
 <a class="level-3" href="#générer-la-doc-html">Générer la doc HTML</a>
 <a class="level-2" href="#commandes">Commandes</a>
+<a class="level-3" href="#utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</a>
+<a class="level-3" href="#utiliser-vs-code">Utiliser VS Code</a>
+<a class="level-3" href="#utiliser-visual-studio">Utiliser Visual Studio</a>
 <a class="level-2" href="#contraintes-techniques">Contraintes techniques</a>
 <a class="level-2" href="#architecture--vertical-slices">Architecture : vertical slices</a>
 <a class="level-3" href="#ajouter-une-fonctionnalité">Ajouter une fonctionnalité</a>
@@ -61,31 +64,225 @@ th { background: var(--surface); }
 <li>Ne pas trancher seul un point <em>(provisoire)</em> ou listé dans « À décider » : poser la question.</li>
 </ul>
 <h3 id="générer-la-doc-html">Générer la doc HTML</h3>
-<p><code>SPEC.html</code> et <code>CLAUDE.html</code> sont générés à partir de <code>SPEC.md</code> et <code>CLAUDE.md</code> par <code>tools/GenerateHtml.cs</code> : ne pas les modifier.</p>
+<p><code>SPEC.html</code> et <code>AGENTS.html</code> sont générés à partir de <code>SPEC.md</code> et <code>AGENTS.md</code> par <code>tools/RefreshHtml.cs</code> : ne pas les modifier.</p>
 <ul>
-<li><strong>Commande :</strong> <code>dotnet run --file tools/GenerateHtml.cs</code>, depuis la racine du dépôt.</li>
-<li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>CLAUDE.md</code> a changé.</li>
-<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>CLAUDE.md</code> faite sans Claude Code, ou après une modification de <code>tools/GenerateHtml.cs</code>, que le hook ne détecte pas.</li>
-<li><strong>Mise en page :</strong> elle se change dans <code>tools/GenerateHtml.cs</code>, en respectant ces règles :
+<li><strong>Commande :</strong> <code>dotnet run --file tools/RefreshHtml.cs</code>, depuis la racine du dépôt.</li>
+<li><strong>Automatique :</strong> un hook met la doc à jour si <code>SPEC.md</code> ou <code>AGENTS.md</code> a changé :
+<ul>
+<li>Claude Code : <code>.claude/settings.json</code>, après chaque action.</li>
+<li>Gemini : <code>.gemini/settings.json</code>, à la fin de chaque réponse.</li>
+<li>Copilot : <code>.github/hooks/refresh-html.json</code>, à la fin de chaque réponse.</li>
+</ul>
+</li>
+<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans terminal agentique, ou après une modification de <code>tools/RefreshHtml.cs</code>, que les hooks ne détectent pas.</li>
+<li><strong>Mise en page :</strong> elle se change dans <code>tools/RefreshHtml.cs</code>, en respectant ces règles :
 <ul>
 <li>La page prend toute la largeur de la fenêtre.</li>
 <li>Les premières colonnes des tableaux ont la largeur de leur contenu (<code>fit-content</code>), avec un maximum de 40 % du tableau.</li>
 <li>La dernière colonne des tableaux prend le reste de la largeur.</li>
 <li>Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».</li>
-<li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/screens/</code>, intégrées en base64.</li>
+<li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/captures/</code>, intégrées en base64.</li>
 </ul>
 </li>
-<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/GenerateScreenshots.cs</code> (Microsoft Edge requis), puis régénérer <code>SPEC.html</code>. L'outil lance lui-même l'application, sur le port 5099.</li>
+<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code> (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.</li>
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
+<table style="--other-columns: 3">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Configuration</th>
+<th>Débogueur</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td>Debug</td>
+<td>Non</td>
+<td><code>dotnet build src</code></td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td>Debug</td>
+<td>Non, mais rechargement à chaud</td>
+<td><code>dotnet watch --project src --non-interactive</code></td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td>Debug</td>
+<td><strong>Oui</strong></td>
+<td>Aucune : passer par VS Code ou Visual Studio</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td>Debug</td>
+<td>Non</td>
+<td><code>dotnet run --project src</code></td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td><strong>Release</strong></td>
+<td>Non</td>
+<td><code>dotnet publish src -c Release -o publish</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td>Sans objet</td>
+<td>Non</td>
+<td><code>dotnet run --file tools/RefreshHtml.cs</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
+<td>Sans objet</td>
+<td>Non</td>
+<td><code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code></td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Compiler : <code>dotnet build src</code></li>
-<li>Développer : <code>dotnet watch --project src --non-interactive</code> (rechargement à chaud sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>). Le laisser tourner au lieu de publier et relancer à chaque changement.</li>
-<li>Lancer sans rechargement : <code>dotnet run --project src</code></li>
-<li>Publier : <code>dotnet publish src -c Release -o publish</code> (fermer d'abord l'application si elle tourne depuis <code>publish</code>)</li>
+<li><strong>Développer :</strong> l'application est sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>. La laisser tourner au lieu de publier et relancer à chaque changement.</li>
+<li><strong>Publier :</strong> fermer d'abord l'application si elle tourne depuis <code>publish</code>.</li>
 </ul>
 <p>Il n'y a pas de tests automatisés.</p>
+<h3 id="utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</h3>
+<p>Lancer <code>claude</code>, <code>gemini</code> ou <code>copilot</code> depuis la racine du dépôt, puis taper la demande.</p>
+<table style="--other-columns: 1">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Taper votre demande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Compiler</code></td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td><code>Développer</code></td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td>Aucune : passer par VS Code ou Visual Studio</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Lancer</code></td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td><code>Publier</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td><code>Refaire la doc</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
+<td><code>Refaire la doc et les captures</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
+<li><strong>Consignes :</strong> Claude Code (2.1.277 ou plus récent) et Copilot lisent <code>AGENTS.md</code> seuls ; Gemini le lit grâce à <code>.gemini/settings.json</code>. Ne pas créer de <code>CLAUDE.md</code> : Claude Code le lirait à la place de <code>AGENTS.md</code>.</li>
+<li><strong>Gemini et Copilot :</strong> accepter le hook du projet si l'outil le demande. S'il ne se lance pas, taper <code>Refaire la doc</code> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code>.</li>
+</ul>
+<h3 id="utiliser-vs-code">Utiliser VS Code</h3>
+<p>Ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</p>
+<table style="--other-columns: 2">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Raccourci</th>
+<th>Menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Ctrl+Maj+B</code></td>
+<td>Terminal → Run Build Task…</td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Développer</td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td><code>F5</code></td>
+<td>Run → Start Debugging</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Ctrl+F5</code></td>
+<td>Run → Run Without Debugging</td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Publier</td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Refaire la doc HTML et les captures</td>
+</tr>
+</tbody>
+</table>
+<h3 id="utiliser-visual-studio">Utiliser Visual Studio</h3>
+<p>Ouvrir <code>DataVerse.slnx</code> avec Visual Studio 2026, nécessaire pour .NET 10.</p>
+<table style="--other-columns: 2">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Raccourci</th>
+<th>Menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Ctrl+Maj+B</code></td>
+<td>Build → Build Solution</td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td>Aucun</td>
+<td>Aucun : taper la commande dans View → Terminal</td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td><code>F5</code></td>
+<td>Debug → Start Debugging</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Ctrl+F5</code></td>
+<td>Debug → Start Without Debugging</td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td>Aucun</td>
+<td>Build → Publish DataVerse, profil <code>Publier</code>, bouton Publish</td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
+<td>Aucun</td>
+<td>Sélectionner le projet <code>RefreshHtmlAndCaptures</code>, puis Build → Build RefreshHtmlAndCaptures</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Commande à taper :</strong> celle du premier tableau, depuis la racine du dépôt.</li>
+<li><strong>Publier :</strong> le profil est <code>src/Properties/PublishProfiles/Publier.pubxml</code>. Il donne le même résultat que la commande.</li>
+<li><strong>Refaire la doc et les captures :</strong> <code>tools/RefreshHtmlAndCaptures.csproj</code> est un projet sans code, dans le dossier <code>Documentation</code> de l'Explorateur de solutions. Le compiler lance l'outil. <code>DataVerse.slnx</code> l'exclut de la compilation de la solution, pour que <code>Ctrl+Maj+B</code> ne le lance pas.</li>
+</ul>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>
 <li>Le projet doit pouvoir s'ouvrir avec VS Code (<code>DataVerse.code-workspace</code>) et Visual Studio (<code>DataVerse.slnx</code>). Ces deux fichiers restent à la racine du dépôt.</li>
@@ -293,6 +490,7 @@ th { background: var(--surface); }
 <h2 id="pièges">Pièges</h2>
 <ul>
 <li><strong>Exe unique :</strong> les cibles <code>EmbedWebFiles</code> et <code>RemoveLooseWebFiles</code> de <code>DataVerse.csproj</code> embarquent <code>wwwroot</code> et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (<code>_ComputeFilesToBundle</code>, <code>_PublishStaticWebAssetsTargetPath</code>). Après une modification du <code>.csproj</code> ou un changement de SDK, tester l'exe copié <strong>seul</strong> dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.</li>
+<li><strong>Profil de publication :</strong> Visual Studio ne définit pas <code>_IsPublishing</code>, donc <code>Publier.pubxml</code> recopie les réglages de publication de <code>DataVerse.csproj</code>. Modifier les deux ensemble.</li>
 <li><strong>Chemins :</strong> <code>AppContext.BaseDirectory</code> est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via <code>Environment.ProcessPath</code>.</li>
 <li><strong>Base de données :</strong> il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.</li>
 <li><strong>Synchronisation :</strong> pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser <code>InvokeAsync</code> et se désabonner dans <code>Dispose</code>.</li>

@@ -13,29 +13,88 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 
 ### Générer la doc HTML
 
-`SPEC.html` et `CLAUDE.html` sont générés à partir de `SPEC.md` et `CLAUDE.md` par `tools/GenerateHtml.cs` : ne pas les modifier.
+`SPEC.html` et `AGENTS.html` sont générés à partir de `SPEC.md` et `AGENTS.md` par `tools/RefreshHtml.cs` : ne pas les modifier.
 
-- **Commande :** `dotnet run --file tools/GenerateHtml.cs`, depuis la racine du dépôt.
-- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` ou `CLAUDE.md` a changé.
-- **À la main :** après une modification de `SPEC.md` ou de `CLAUDE.md` faite sans Claude Code, ou après une modification de `tools/GenerateHtml.cs`, que le hook ne détecte pas.
-- **Mise en page :** elle se change dans `tools/GenerateHtml.cs`, en respectant ces règles :
+- **Commande :** `dotnet run --file tools/RefreshHtml.cs`, depuis la racine du dépôt.
+- **Automatique :** un hook met la doc à jour si `SPEC.md` ou `AGENTS.md` a changé :
+  - Claude Code : `.claude/settings.json`, après chaque action.
+  - Gemini : `.gemini/settings.json`, à la fin de chaque réponse.
+  - Copilot : `.github/hooks/refresh-html.json`, à la fin de chaque réponse.
+- **À la main :** après une modification de `SPEC.md` ou de `AGENTS.md` faite sans terminal agentique, ou après une modification de `tools/RefreshHtml.cs`, que les hooks ne détectent pas.
+- **Mise en page :** elle se change dans `tools/RefreshHtml.cs`, en respectant ces règles :
   - La page prend toute la largeur de la fenêtre.
   - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
   - La dernière colonne des tableaux prend le reste de la largeur.
   - Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».
-  - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/screens/`, intégrées en base64.
-- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/GenerateScreenshots.cs` (Microsoft Edge requis), puis régénérer `SPEC.html`. L'outil lance lui-même l'application, sur le port 5099.
+  - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/captures/`, intégrées en base64.
+- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/RefreshHtmlAndCaptures.cs` (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.
 
 ## Commandes
 
 Prérequis : SDK .NET 10. Le code est dans `src/` ; les commandes se lancent depuis la racine du dépôt.
 
-- Compiler : `dotnet build src`
-- Développer : `dotnet watch --project src --non-interactive` (rechargement à chaud sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`). Le laisser tourner au lieu de publier et relancer à chaque changement.
-- Lancer sans rechargement : `dotnet run --project src`
-- Publier : `dotnet publish src -c Release -o publish` (fermer d'abord l'application si elle tourne depuis `publish`)
+| Tâche du projet | Configuration | Débogueur | Commande |
+|---|---|---|---|
+| **Compiler** | Debug | Non | `dotnet build src` |
+| **Développer** | Debug | Non, mais rechargement à chaud | `dotnet watch --project src --non-interactive` |
+| **Déboguer** | Debug | **Oui** | Aucune : passer par VS Code ou Visual Studio |
+| **Lancer sans débogueur** | Debug | Non | `dotnet run --project src` |
+| **Publier** | **Release** | Non | `dotnet publish src -c Release -o publish` |
+| **Refaire la doc HTML** | Sans objet | Non | `dotnet run --file tools/RefreshHtml.cs` |
+| **Refaire la doc HTML et les captures** | Sans objet | Non | `dotnet run --file tools/RefreshHtmlAndCaptures.cs` |
+
+- **Développer :** l'application est sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`. La laisser tourner au lieu de publier et relancer à chaque changement.
+- **Publier :** fermer d'abord l'application si elle tourne depuis `publish`.
 
 Il n'y a pas de tests automatisés.
+
+### Utiliser un terminal agentique (Claude, Gemini, Copilot)
+
+Lancer `claude`, `gemini` ou `copilot` depuis la racine du dépôt, puis taper la demande.
+
+| Tâche du projet | Taper votre demande |
+|---|---|
+| **Compiler** | `Compiler` |
+| **Développer** | `Développer` |
+| **Déboguer** | Aucune : passer par VS Code ou Visual Studio |
+| **Lancer sans débogueur** | `Lancer` |
+| **Publier** | `Publier` |
+| **Refaire la doc HTML** | `Refaire la doc` |
+| **Refaire la doc HTML et les captures** | `Refaire la doc et les captures` |
+
+- **Pour l'agent :** ces mots désignent les commandes du premier tableau. Exécuter `Développer` et `Lancer` en arrière-plan, car elles ne se terminent pas.
+- **Consignes :** Claude Code (2.1.277 ou plus récent) et Copilot lisent `AGENTS.md` seuls ; Gemini le lit grâce à `.gemini/settings.json`. Ne pas créer de `CLAUDE.md` : Claude Code le lirait à la place de `AGENTS.md`.
+- **Gemini et Copilot :** accepter le hook du projet si l'outil le demande. S'il ne se lance pas, taper `Refaire la doc` après une modification de `SPEC.md` ou de `AGENTS.md`.
+
+### Utiliser VS Code
+
+Ouvrir `DataVerse.code-workspace`, et non le dossier, pour avoir ces tâches.
+
+| Tâche du projet | Raccourci | Menu |
+|---|---|---|
+| **Compiler** | `Ctrl+Maj+B` | Terminal → Run Build Task… |
+| **Développer** | Aucun | Terminal → Run Task… → Développer |
+| **Déboguer** | `F5` | Run → Start Debugging |
+| **Lancer sans débogueur** | `Ctrl+F5` | Run → Run Without Debugging |
+| **Publier** | Aucun | Terminal → Run Task… → Publier |
+| **Refaire la doc HTML et les captures** | Aucun | Terminal → Run Task… → Refaire la doc HTML et les captures |
+
+### Utiliser Visual Studio
+
+Ouvrir `DataVerse.slnx` avec Visual Studio 2026, nécessaire pour .NET 10.
+
+| Tâche du projet | Raccourci | Menu |
+|---|---|---|
+| **Compiler** | `Ctrl+Maj+B` | Build → Build Solution |
+| **Développer** | Aucun | Aucun : taper la commande dans View → Terminal |
+| **Déboguer** | `F5` | Debug → Start Debugging |
+| **Lancer sans débogueur** | `Ctrl+F5` | Debug → Start Without Debugging |
+| **Publier** | Aucun | Build → Publish DataVerse, profil `Publier`, bouton Publish |
+| **Refaire la doc HTML et les captures** | Aucun | Sélectionner le projet `RefreshHtmlAndCaptures`, puis Build → Build RefreshHtmlAndCaptures |
+
+- **Commande à taper :** celle du premier tableau, depuis la racine du dépôt.
+- **Publier :** le profil est `src/Properties/PublishProfiles/Publier.pubxml`. Il donne le même résultat que la commande.
+- **Refaire la doc et les captures :** `tools/RefreshHtmlAndCaptures.csproj` est un projet sans code, dans le dossier `Documentation` de l'Explorateur de solutions. Le compiler lance l'outil. `DataVerse.slnx` l'exclut de la compilation de la solution, pour que `Ctrl+Maj+B` ne le lance pas.
 
 ## Contraintes techniques
 
@@ -117,6 +176,7 @@ Le code est en anglais ; les textes affichés, les commentaires et la documentat
 ## Pièges
 
 - **Exe unique :** les cibles `EmbedWebFiles` et `RemoveLooseWebFiles` de `DataVerse.csproj` embarquent `wwwroot` et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (`_ComputeFilesToBundle`, `_PublishStaticWebAssetsTargetPath`). Après une modification du `.csproj` ou un changement de SDK, tester l'exe copié **seul** dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.
+- **Profil de publication :** Visual Studio ne définit pas `_IsPublishing`, donc `Publier.pubxml` recopie les réglages de publication de `DataVerse.csproj`. Modifier les deux ensemble.
 - **Chemins :** `AppContext.BaseDirectory` est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via `Environment.ProcessPath`.
 - **Base de données :** il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.
 - **Synchronisation :** pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser `InvokeAsync` et se désabonner dans `Dispose`.

@@ -1,13 +1,13 @@
 #:package Microsoft.Playwright@1.*
 #:property PublishAot=false
 
-// Prend les captures d'écran de SPEC.html dans tools/screens/, avec l'application lancée sur un autre port et Microsoft Edge.
-// À lancer depuis la racine du dépôt : dotnet run --file tools/GenerateScreenshots.cs, puis dotnet run --file tools/GenerateHtml.cs
+// Prend les captures d'écran de SPEC.html dans tools/captures/, avec l'application lancée sur un autre port et Microsoft Edge, puis régénère la doc HTML.
+// À lancer depuis la racine du dépôt : dotnet run --file tools/RefreshHtmlAndCaptures.cs
 using System.Diagnostics;
 using Microsoft.Playwright;
 
 const string Url = "http://localhost:5099";
-const string Folder = "tools/screens";
+const string Folder = "tools/captures";
 
 Directory.CreateDirectory(Folder);
 using var app = Process.Start("dotnet", ["run", "--project", "src", "--no-launch-profile", "--", "--urls", Url, "--no-browser", "true"]);
@@ -49,6 +49,11 @@ finally
 {
     app.Kill(entireProcessTree: true);
 }
+
+// Les captures sont intégrées dans SPEC.html.
+using var htmlGeneration = Process.Start("dotnet", ["run", "--file", "tools/RefreshHtml.cs"]);
+await htmlGeneration.WaitForExitAsync();
+return htmlGeneration.ExitCode;
 
 async Task WaitForAppAsync()
 {
