@@ -268,7 +268,7 @@ th { background: var(--surface); }
 <tr>
 <td><strong>Publier</strong></td>
 <td>Aucun</td>
-<td>Aucun : taper la commande dans View → Terminal</td>
+<td>Build → Publish DataVerse, profil <code>Publier</code>, bouton Publish</td>
 </tr>
 <tr>
 <td><strong>Refaire la doc HTML</strong></td>
@@ -284,7 +284,7 @@ th { background: var(--surface); }
 </table>
 <ul>
 <li><strong>Commandes à taper :</strong> celles du premier tableau, depuis la racine du dépôt.</li>
-<li><strong>Publier :</strong> ne pas passer par Build → Publish, qui demande de créer un profil de publication.</li>
+<li><strong>Publier :</strong> le profil est <code>src/Properties/PublishProfiles/Publier.pubxml</code>. Il donne le même résultat que la commande.</li>
 </ul>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>
@@ -493,6 +493,7 @@ th { background: var(--surface); }
 <h2 id="pièges">Pièges</h2>
 <ul>
 <li><strong>Exe unique :</strong> les cibles <code>EmbedWebFiles</code> et <code>RemoveLooseWebFiles</code> de <code>DataVerse.csproj</code> embarquent <code>wwwroot</code> et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (<code>_ComputeFilesToBundle</code>, <code>_PublishStaticWebAssetsTargetPath</code>). Après une modification du <code>.csproj</code> ou un changement de SDK, tester l'exe copié <strong>seul</strong> dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.</li>
+<li><strong>Profil de publication :</strong> Visual Studio ne définit pas <code>_IsPublishing</code>, donc <code>Publier.pubxml</code> recopie les réglages de publication de <code>DataVerse.csproj</code>. Modifier les deux ensemble.</li>
 <li><strong>Chemins :</strong> <code>AppContext.BaseDirectory</code> est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via <code>Environment.ProcessPath</code>.</li>
 <li><strong>Base de données :</strong> il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.</li>
 <li><strong>Synchronisation :</strong> pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser <code>InvokeAsync</code> et se désabonner dans <code>Dispose</code>.</li>
