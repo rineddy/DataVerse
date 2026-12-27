@@ -72,6 +72,8 @@ Le titre affiché dans l'onglet du navigateur suit le format `<Vue> - DataVerse`
 
 Le titre reste celui de la vue quand un détail est ouvert.
 
+Il est précédé d'une icône SVG, la même sur toutes les pages : une base de données en blanc `Text`, sur un carré arrondi bleu `Action`.
+
 ### Jobs SSIS
 
 - **Titre :** « Jobs SSIS », précédé de l'icône `Jobs`, dans la couleur et à la taille du titre.
@@ -266,7 +268,7 @@ L'application a un seul thème, sombre, quel que soit celui du navigateur. Codes
 | **Fonds** | `Background` | `#121212` | MainPanel et DetailPanel |
 | | `Surface` | `#1b1d20` | SideBar, ligne de tableau survolée, fond des champs, du bouton de période et du calendrier du filtre, bulle de la barre de progression |
 | | `Hover` | `#3a3d42` | Lien de la SideBar survolé, bouton ou jour du filtre survolé |
-| | `Action` | `#1f5fbf` | Bouton Synchro |
+| | `Action` | `#1f5fbf` | Bouton Synchro, fond de l'icône de l'onglet |
 | | `ActionHover` | `#2a6fd6` | Bouton Synchro survolé |
 | | `Selected` | `#22344d` | Vue active dans la SideBar, ligne sélectionnée, bouton de statut et jours choisis dans le filtre |
 | **Textes** | `Text` | `#ffffff` | Titres et contenu, texte saisi et libellés du filtre |
