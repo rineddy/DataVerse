@@ -132,6 +132,7 @@ Les chemins ci-dessous sont relatifs à `src/`.
 | `Shared/AppExtensions.cs` | Adresses affichées, ouverture du navigateur |
 | `wwwroot/app.css` | Styles |
 | `wwwroot/favicon.svg` | Icône de l'onglet du navigateur |
+| `DataVerse.ico` | Icône de l'exe : `favicon.svg` converti en images de 16 à 256 px. À refaire si le dessin change |
 
 `JobSamples` et `LogSamples` contiennent les jeux de données fictifs de `SPEC.md`. `JobStore` et `LogStore` les lisent, en attendant la vraie source, et gardent le résultat dans un `SyncedListCache`.
 

@@ -11,6 +11,7 @@ Consulter les jobs SQL Server Agent, qui lancent des packages SSIS, et leurs log
 ## Exigences générales
 
 - L'application est livrée en **un seul exe** pour Windows 64 bits, sans rien d'autre à installer.
+- L'exe a la même icône que l'onglet du navigateur, décrite dans « Titre des pages ».
 - Un double-clic démarre le serveur dans une console et ouvre la page dans le navigateur, sauf si un onglet est déjà ouvert sur ce PC : il se reconnecte alors tout seul.
 - Elle tourne sur un seul PC ; les collègues y accèdent par le réseau avec leur navigateur.
 - L'interface est en français.
