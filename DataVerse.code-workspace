@@ -38,15 +38,15 @@
         "label": "Refaire la doc HTML",
         "type": "process",
         "command": "dotnet",
-        "args": ["run", "--file", "tools/GenerateHtml.cs"],
+        "args": ["run", "--file", "tools/RefreshHtml.cs"],
         "options": { "cwd": "${workspaceFolder}" },
         "problemMatcher": "$msCompile"
       },
       {
-        "label": "Refaire la doc HTML avec les captures",
+        "label": "Refaire la doc HTML et les captures",
         "type": "process",
         "command": "dotnet",
-        "args": ["run", "--file", "tools/GenerateScreenshots.cs"],
+        "args": ["run", "--file", "tools/RefreshHtmlAndCaptures.cs"],
         "options": { "cwd": "${workspaceFolder}" },
         "problemMatcher": "$msCompile"
       }

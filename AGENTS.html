@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Généré à partir de AGENTS.md par tools/GenerateHtml.cs : ne pas modifier. -->
+<!-- Généré à partir de AGENTS.md par tools/RefreshHtml.cs : ne pas modifier. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -64,21 +64,21 @@ th { background: var(--surface); }
 <li>Ne pas trancher seul un point <em>(provisoire)</em> ou listé dans « À décider » : poser la question.</li>
 </ul>
 <h3 id="générer-la-doc-html">Générer la doc HTML</h3>
-<p><code>SPEC.html</code> et <code>AGENTS.html</code> sont générés à partir de <code>SPEC.md</code> et <code>AGENTS.md</code> par <code>tools/GenerateHtml.cs</code> : ne pas les modifier.</p>
+<p><code>SPEC.html</code> et <code>AGENTS.html</code> sont générés à partir de <code>SPEC.md</code> et <code>AGENTS.md</code> par <code>tools/RefreshHtml.cs</code> : ne pas les modifier.</p>
 <ul>
-<li><strong>Commande :</strong> <code>dotnet run --file tools/GenerateHtml.cs</code>, depuis la racine du dépôt.</li>
+<li><strong>Commande :</strong> <code>dotnet run --file tools/RefreshHtml.cs</code>, depuis la racine du dépôt.</li>
 <li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>AGENTS.md</code> a changé.</li>
-<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans Claude Code, ou après une modification de <code>tools/GenerateHtml.cs</code>, que le hook ne détecte pas.</li>
-<li><strong>Mise en page :</strong> elle se change dans <code>tools/GenerateHtml.cs</code>, en respectant ces règles :
+<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code> faite sans Claude Code, ou après une modification de <code>tools/RefreshHtml.cs</code>, que le hook ne détecte pas.</li>
+<li><strong>Mise en page :</strong> elle se change dans <code>tools/RefreshHtml.cs</code>, en respectant ces règles :
 <ul>
 <li>La page prend toute la largeur de la fenêtre.</li>
 <li>Les premières colonnes des tableaux ont la largeur de leur contenu (<code>fit-content</code>), avec un maximum de 40 % du tableau.</li>
 <li>La dernière colonne des tableaux prend le reste de la largeur.</li>
 <li>Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».</li>
-<li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/screens/</code>, intégrées en base64.</li>
+<li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/captures/</code>, intégrées en base64.</li>
 </ul>
 </li>
-<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/GenerateScreenshots.cs</code> (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.</li>
+<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code> (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.</li>
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
@@ -126,13 +126,13 @@ th { background: var(--surface); }
 <td><strong>Refaire la doc HTML</strong></td>
 <td>Sans objet</td>
 <td>Non</td>
-<td><code>dotnet run --file tools/GenerateHtml.cs</code></td>
+<td><code>dotnet run --file tools/RefreshHtml.cs</code></td>
 </tr>
 <tr>
-<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
 <td>Sans objet</td>
 <td>Non</td>
-<td><code>dotnet run --file tools/GenerateScreenshots.cs</code></td>
+<td><code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code></td>
 </tr>
 </tbody>
 </table>
@@ -176,8 +176,8 @@ th { background: var(--surface); }
 <td><code>Refaire la doc</code></td>
 </tr>
 <tr>
-<td><strong>Refaire la doc HTML avec les captures</strong></td>
-<td><code>Refaire la doc avec les captures</code></td>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
+<td><code>Refaire la doc et les captures</code></td>
 </tr>
 </tbody>
 </table>
@@ -223,9 +223,9 @@ th { background: var(--surface); }
 <td>Terminal → Run Task… → Publier</td>
 </tr>
 <tr>
-<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
 <td>Aucun</td>
-<td>Terminal → Run Task… → Refaire la doc HTML avec les captures</td>
+<td>Terminal → Run Task… → Refaire la doc HTML et les captures</td>
 </tr>
 </tbody>
 </table>
@@ -266,16 +266,16 @@ th { background: var(--surface); }
 <td>Build → Publish DataVerse, profil <code>Publier</code>, bouton Publish</td>
 </tr>
 <tr>
-<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td><strong>Refaire la doc HTML et les captures</strong></td>
 <td>Aucun</td>
-<td>Sélectionner le projet <code>Refaire Doc et Captures</code>, puis Build → Build Refaire Doc et Captures</td>
+<td>Sélectionner le projet <code>RefreshHtmlAndCaptures</code>, puis Build → Build RefreshHtmlAndCaptures</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><strong>Commande à taper :</strong> celle du premier tableau, depuis la racine du dépôt.</li>
 <li><strong>Publier :</strong> le profil est <code>src/Properties/PublishProfiles/Publier.pubxml</code>. Il donne le même résultat que la commande.</li>
-<li><strong>Refaire la doc avec les captures :</strong> <code>Refaire Doc et Captures</code> est un projet sans code, dans le dossier <code>Documentation</code> de l'Explorateur de solutions et dans <code>tools/RefreshDocsAndScreenshots/</code>. Le compiler lance l'outil. <code>DataVerse.slnx</code> l'exclut de la compilation de la solution, pour que <code>Ctrl+Maj+B</code> ne le lance pas.</li>
+<li><strong>Refaire la doc et les captures :</strong> <code>tools/RefreshHtmlAndCaptures.csproj</code> est un projet sans code, dans le dossier <code>Documentation</code> de l'Explorateur de solutions. Le compiler lance l'outil. <code>DataVerse.slnx</code> l'exclut de la compilation de la solution, pour que <code>Ctrl+Maj+B</code> ne le lance pas.</li>
 </ul>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>
