@@ -3,14 +3,22 @@
 
 // Prend les captures d'écran de SPEC.html dans tools/captures/, avec l'application lancée sur un autre port et Microsoft Edge, puis régénère la doc HTML.
 // À lancer depuis la racine du dépôt : dotnet run --file tools/RefreshHtmlAndCaptures.cs
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 using Microsoft.Playwright;
 
 const string Url = "http://localhost:5099";
 const string Folder = "tools/captures";
 
+Console.OutputEncoding = Encoding.UTF8;
+if (!await BuildAppAsync())
+{
+    return 1;
+}
+
 Directory.CreateDirectory(Folder);
-using var app = Process.Start("dotnet", ["run", "--project", "src", "--no-launch-profile", "--", "--urls", Url, "--no-browser", "true"]);
+using var app = Process.Start("dotnet", ["run", "--project", "src", "--no-build", "--no-launch-profile", "--", "--urls", Url, "--no-browser", "true"]);
 try
 {
     await WaitForAppAsync();
@@ -54,6 +62,52 @@ finally
 using var htmlGeneration = Process.Start("dotnet", ["run", "--file", "tools/RefreshHtml.cs"]);
 await htmlGeneration.WaitForExitAsync();
 return htmlGeneration.ExitCode;
+
+// Compile à part, pour remplacer les erreurs de MSBuild par un message clair si l'application tourne déjà.
+static async Task<bool> BuildAppAsync()
+{
+    // Sans nouvel essai de copie, l'échec est immédiat. Sans processus persistants, la lecture de la sortie se termine avec la compilation.
+    var startInfo = new ProcessStartInfo("dotnet", ["build", "src", "-nodeReuse:false", "-p:UseSharedCompilation=false", "-p:CopyRetryCount=0"])
+    {
+        RedirectStandardOutput = true,
+        StandardOutputEncoding = Encoding.UTF8,
+    };
+    using var build = Process.Start(startInfo)!;
+    var output = await build.StandardOutput.ReadToEndAsync();
+    await build.WaitForExitAsync();
+    if (build.ExitCode == 0)
+    {
+        return true;
+    }
+
+    // Codes de MSBuild pour un fichier impossible à copier. « error : » fait apparaître le message dans la liste d'erreurs de Visual Studio.
+    var isCopyBlocked = output.Contains("MSB3021") || output.Contains("MSB3027");
+    Console.WriteLine(isCopyBlocked && FindRunningApp() is { } processId
+        ? $"RefreshHtmlAndCaptures : error : DataVerse est déjà lancé depuis src (processus {processId}) et bloque la compilation. Fermer l'application, puis recommencer."
+        : output);
+    return false;
+}
+
+// Seule l'application lancée depuis src bloque la compilation, pas l'exe publié.
+static int? FindRunningApp()
+{
+    var folder = Path.GetFullPath("src/bin") + Path.DirectorySeparatorChar;
+    return Process.GetProcessesByName("DataVerse")
+        .FirstOrDefault(process => GetPath(process)?.StartsWith(folder, StringComparison.OrdinalIgnoreCase) == true)?.Id;
+}
+
+static string? GetPath(Process process)
+{
+    try
+    {
+        return process.MainModule?.FileName;
+    }
+    catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
+    {
+        // Processus d'un autre utilisateur, ou terminé entre-temps.
+        return null;
+    }
+}
 
 async Task WaitForAppAsync()
 {

@@ -84,7 +84,7 @@ th { background: var(--surface); }
 <li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/captures/</code>, intégrées en base64.</li>
 </ul>
 </li>
-<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code> (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.</li>
+<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/RefreshHtmlAndCaptures.cs</code> (Microsoft Edge requis). L'outil compile et lance lui-même l'application, sur le port 5099, puis régénère la doc HTML. Fermer d'abord l'application si elle tourne depuis <code>src</code>.</li>
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
@@ -377,6 +377,10 @@ th { background: var(--surface); }
 <tr>
 <td><code>wwwroot/favicon.svg</code></td>
 <td>Icône de l'onglet du navigateur</td>
+</tr>
+<tr>
+<td><code>DataVerse.ico</code></td>
+<td>Icône de l'exe : <code>favicon.svg</code> converti en images de 16 à 256 px. À refaire si le dessin change</td>
 </tr>
 </tbody>
 </table>
