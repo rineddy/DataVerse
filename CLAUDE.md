@@ -11,20 +11,20 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
 - Si le code et la spécification se contredisent, le signaler à l'utilisateur au lieu de choisir.
 - Ne pas trancher seul un point *(provisoire)* ou listé dans « À décider » : poser la question.
 
-### Générer la version HTML
+### Générer la doc HTML
 
-`SPEC.html` est généré à partir de `SPEC.md` par `tools/SpecHtml.cs` : ne pas le modifier.
+`SPEC.html` et `CLAUDE.html` sont générés à partir de `SPEC.md` et `CLAUDE.md` par `tools/GenerateHtml.cs` : ne pas les modifier.
 
-- **Commande :** `dotnet run --file tools/SpecHtml.cs`, depuis la racine du dépôt.
-- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` a changé.
-- **À la main :** après une modification de `SPEC.md` faite sans Claude Code, ou après une modification de `tools/SpecHtml.cs`, que le hook ne détecte pas.
-- **Mise en page :** elle se change dans `tools/SpecHtml.cs`, en respectant ces règles :
+- **Commande :** `dotnet run --file tools/GenerateHtml.cs`, depuis la racine du dépôt.
+- **Automatique :** le hook de `.claude/settings.json` la lance après chaque action de Claude Code si `SPEC.md` ou `CLAUDE.md` a changé.
+- **À la main :** après une modification de `SPEC.md` ou de `CLAUDE.md` faite sans Claude Code, ou après une modification de `tools/GenerateHtml.cs`, que le hook ne détecte pas.
+- **Mise en page :** elle se change dans `tools/GenerateHtml.cs`, en respectant ces règles :
   - La page prend toute la largeur de la fenêtre.
   - Les premières colonnes des tableaux ont la largeur de leur contenu (`fit-content`), avec un maximum de 40 % du tableau.
   - La dernière colonne des tableaux prend le reste de la largeur.
   - Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».
   - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/screens/`, intégrées en base64.
-- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/SpecScreens.cs` (Microsoft Edge requis), puis régénérer `SPEC.html`. L'outil lance lui-même l'application, sur le port 5099.
+- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/GenerateScreenshots.cs` (Microsoft Edge requis), puis régénérer `SPEC.html`. L'outil lance lui-même l'application, sur le port 5099.
 
 ## Commandes
 

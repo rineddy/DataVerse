@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<!-- Généré à partir de CLAUDE.md par tools/GenerateHtml.cs : ne pas modifier. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide de développement - DataVerse</title>
+<style>
+:root { color-scheme: dark; --background: #121212; --surface: #1b1d20; --border: #3a3d42; --text: #ffffff; --muted: #a0a6b0; --accent: #8ab8ff; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { display: grid; grid-template-columns: 280px minmax(0, 1fr); margin: 0; background: var(--background); color: var(--text); font: 16px/1.6 "Segoe UI", sans-serif; }
+nav { position: sticky; top: 0; height: 100vh; padding: 20px 12px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); }
+nav a { display: block; padding: 3px 12px; border-radius: 6px; text-decoration: none; }
+nav a:hover { background: var(--border); }
+nav .level-2 { margin-top: 8px; font-weight: 600; }
+nav .level-3 { padding-left: 28px; color: var(--muted); }
+main { min-width: 0; padding: 24px 40px 80px; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { line-height: 1.3; }
+h2 { margin-top: 48px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { margin-top: 32px; }
+li { margin: 4px 0; }
+code { padding: 1px 5px; background: var(--surface); border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+pre { padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+pre code { padding: 0; line-height: 1.2; overflow-wrap: normal; }
+.screen { display: block; max-width: 100%; margin: 24px 0; border: 1px solid var(--border); border-radius: 8px; }
+.icons { display: flex; flex-wrap: wrap; gap: 24px; margin: 24px 0; }
+.icons figure { width: 96px; margin: 0; text-align: center; }
+.icons svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Grille : les traits sont le fond du tableau, visible entre les cellules */
+table { display: grid; grid-template-columns: repeat(var(--other-columns), fit-content(40%)) minmax(160px, 1fr); gap: 1px; overflow-x: auto; background: var(--border); border: 1px solid var(--border); }
+thead, tbody, tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; }
+th, td { padding: 6px 12px; background: var(--background); text-align: left; }
+th { background: var(--surface); }
+@media (width < 900px) { body { display: block; } nav { position: static; height: auto; max-height: 40vh; } main { padding: 16px; } }
+@media print { :root { color-scheme: light; --background: #fff; --surface: #f4f4f4; --border: #ccc; --text: #000; --muted: #555; --accent: #1f5fbf; } body { display: block; } nav { display: none; } }
+</style>
+</head>
+<body>
+<nav aria-label="Sommaire">
+<a class="level-2" href="#spécification">Spécification</a>
+<a class="level-3" href="#générer-la-doc-html">Générer la doc HTML</a>
+<a class="level-2" href="#commandes">Commandes</a>
+<a class="level-2" href="#contraintes-techniques">Contraintes techniques</a>
+<a class="level-2" href="#architecture--vertical-slices">Architecture : vertical slices</a>
+<a class="level-3" href="#ajouter-une-fonctionnalité">Ajouter une fonctionnalité</a>
+<a class="level-3" href="#pages">Pages</a>
+<a class="level-2" href="#règles-de-nommage">Règles de nommage</a>
+<a class="level-2" href="#pièges">Pièges</a>
+</nav>
+<main>
+<h1 id="dataverse">DataVerse</h1>
+<p>Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un seul exe.</p>
+<h2 id="spécification">Spécification</h2>
+<p><code>SPEC.md</code> est la spécification : il dit ce que l'application doit faire. Ce fichier dit comment elle est construite.</p>
+<ul>
+<li>Lire <code>SPEC.md</code> avant toute évolution fonctionnelle.</li>
+<li>Quand le comportement attendu change, mettre à jour <code>SPEC.md</code> d'abord, puis le code.</li>
+<li>Si le code et la spécification se contredisent, le signaler à l'utilisateur au lieu de choisir.</li>
+<li>Ne pas trancher seul un point <em>(provisoire)</em> ou listé dans « À décider » : poser la question.</li>
+</ul>
+<h3 id="générer-la-doc-html">Générer la doc HTML</h3>
+<p><code>SPEC.html</code> et <code>CLAUDE.html</code> sont générés à partir de <code>SPEC.md</code> et <code>CLAUDE.md</code> par <code>tools/GenerateHtml.cs</code> : ne pas les modifier.</p>
+<ul>
+<li><strong>Commande :</strong> <code>dotnet run --file tools/GenerateHtml.cs</code>, depuis la racine du dépôt.</li>
+<li><strong>Automatique :</strong> le hook de <code>.claude/settings.json</code> la lance après chaque action de Claude Code si <code>SPEC.md</code> ou <code>CLAUDE.md</code> a changé.</li>
+<li><strong>À la main :</strong> après une modification de <code>SPEC.md</code> ou de <code>CLAUDE.md</code> faite sans Claude Code, ou après une modification de <code>tools/GenerateHtml.cs</code>, que le hook ne détecte pas.</li>
+<li><strong>Mise en page :</strong> elle se change dans <code>tools/GenerateHtml.cs</code>, en respectant ces règles :
+<ul>
+<li>La page prend toute la largeur de la fenêtre.</li>
+<li>Les premières colonnes des tableaux ont la largeur de leur contenu (<code>fit-content</code>), avec un maximum de 40 % du tableau.</li>
+<li>La dernière colonne des tableaux prend le reste de la largeur.</li>
+<li>Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».</li>
+<li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/screens/</code>, intégrées en base64.</li>
+</ul>
+</li>
+<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/GenerateScreenshots.cs</code> (Microsoft Edge requis), puis régénérer <code>SPEC.html</code>. L'outil lance lui-même l'application, sur le port 5099.</li>
+</ul>
+<h2 id="commandes">Commandes</h2>
+<p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
+<ul>
+<li>Compiler : <code>dotnet build src</code></li>
+<li>Développer : <code>dotnet watch --project src --non-interactive</code> (rechargement à chaud sur <code>http://localhost:5000</code>, selon <code>src/Properties/launchSettings.json</code>). Le laisser tourner au lieu de publier et relancer à chaque changement.</li>
+<li>Lancer sans rechargement : <code>dotnet run --project src</code></li>
+<li>Publier : <code>dotnet publish src -c Release -o publish</code> (fermer d'abord l'application si elle tourne depuis <code>publish</code>)</li>
+</ul>
+<p>Il n'y a pas de tests automatisés.</p>
+<h2 id="contraintes-techniques">Contraintes techniques</h2>
+<ul>
+<li>Le projet doit pouvoir s'ouvrir avec VS Code (<code>DataVerse.code-workspace</code>) et Visual Studio (<code>DataVerse.slnx</code>). Ces deux fichiers restent à la racine du dépôt.</li>
+<li>La publication doit produire <strong>uniquement</strong> <code>publish\DataVerse.exe</code>.</li>
+<li>L'interface s'écrit en C# avec Blazor : pas de React ni de JavaScript maison. Seule exception : la configuration de la reconnexion dans <code>App.razor</code>.</li>
+</ul>
+<h2 id="architecture--vertical-slices">Architecture : vertical slices</h2>
+<p>Les chemins ci-dessous sont relatifs à <code>src/</code>.</p>
+<ul>
+<li>Une fonctionnalité = un dossier <code>Features/Xxx/</code> : page, modèle, stockage et <code>&lt;Modèle&gt;ServiceInstaller.cs</code> avec <code>AddXxx()</code>, appelé dans <code>Program.cs</code>.</li>
+<li>Une fonctionnalité n'utilise jamais directement le code d'une autre, et <code>Shared</code> ne dépend d'aucune fonctionnalité. Seule exception : les liens du menu, écrits dans <code>SideBar.razor</code>.</li>
+<li>Chaque fonctionnalité crée et utilise ses propres tables.</li>
+<li>Ne mettre dans <code>Shared/</code> que ce qui sert à plusieurs fonctionnalités ou au démarrage. Préférer un peu de duplication à une mauvaise dépendance.</li>
+<li>Pas de MediatR ni d'un fichier par opération.</li>
+</ul>
+<table style="--other-columns: 1">
+<thead>
+<tr>
+<th>Chemin</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Program.cs</code></td>
+<td>Configuration, démarrage, liste des fonctionnalités</td>
+</tr>
+<tr>
+<td><code>Features/Jobs/</code>, <code>Features/Logs/</code></td>
+<td>Les vues Jobs et Logs</td>
+</tr>
+<tr>
+<td><code>Shared/App.razor</code>, <code>Shared/Routes.razor</code></td>
+<td>Squelette HTML et choix de la page</td>
+</tr>
+<tr>
+<td><code>Shared/MainLayout.razor</code>, <code>Shared/SideBar.razor</code></td>
+<td>Les colonnes et le menu</td>
+</tr>
+<tr>
+<td><code>Shared/DetailPanel.razor</code>, <code>Shared/DetailPanelContent.razor</code></td>
+<td>Colonne du détail, placée par <code>MainLayout</code> à droite de la liste, et son contenu, figé pendant la fermeture</td>
+</tr>
+<tr>
+<td><code>Shared/SelectableList.razor</code>, <code>Shared/SelectableRow.razor</code></td>
+<td>Liste défilante et ses lignes, avec sélection au clavier</td>
+</tr>
+<tr>
+<td><code>Shared/StatusBadge.razor</code></td>
+<td>Statut avec icône et couleur</td>
+</tr>
+<tr>
+<td><code>Shared/MissingValue.razor</code>, <code>Shared/DateFormats.cs</code></td>
+<td>Tiret d'un champ absent, formats de date</td>
+</tr>
+<tr>
+<td><code>Shared/SyncedListCache.cs</code>, <code>Shared/SyncedList.cs</code></td>
+<td>Dernière liste lue et son heure, gardées en mémoire pour tous les utilisateurs</td>
+</tr>
+<tr>
+<td><code>Shared/SyncButton.razor</code></td>
+<td>Bouton Synchro, avec l'heure de la dernière lecture</td>
+</tr>
+<tr>
+<td><code>Shared/PeriodPicker.razor</code></td>
+<td>Bouton de période et son calendrier, pour les filtres</td>
+</tr>
+<tr>
+<td><code>Shared/SynchroIndicator.razor</code></td>
+<td>Barre de progression affichée sous le bouton Synchro pendant la lecture d'une liste</td>
+</tr>
+<tr>
+<td><code>Shared/NotFoundPage.razor</code></td>
+<td>Page des adresses inconnues</td>
+</tr>
+<tr>
+<td><code>Shared/IconShapes.cs</code>, <code>Shared/IconOnly.razor</code></td>
+<td>Tracés des icônes, copiés de « Icônes SVG » dans <code>SPEC.md</code>, et leur affichage</td>
+</tr>
+<tr>
+<td><code>Shared/Database.cs</code></td>
+<td>Accès à <code>dataverse.db</code> (SQLite), réservé à l'état de l'application, comme les historiques. Pas encore utilisé. Les jobs et les logs viennent de SQL Server</td>
+</tr>
+<tr>
+<td><code>Shared/AppExtensions.cs</code></td>
+<td>Adresses affichées, ouverture du navigateur</td>
+</tr>
+<tr>
+<td><code>wwwroot/app.css</code></td>
+<td>Styles</td>
+</tr>
+</tbody>
+</table>
+<p><code>JobSamples</code> et <code>LogSamples</code> contiennent les jeux de données fictifs de <code>SPEC.md</code>. <code>JobStore</code> et <code>LogStore</code> les lisent, en attendant la vraie source, et gardent le résultat dans un <code>SyncedListCache</code>.</p>
+<h3 id="ajouter-une-fonctionnalité">Ajouter une fonctionnalité</h3>
+<ol>
+<li>La décrire dans <code>SPEC.md</code>.</li>
+<li>Créer son dossier dans <code>Features/</code>, sur le modèle de <code>Features/Jobs/</code>.</li>
+<li>Appeler sa méthode <code>AddXxx()</code> dans <code>Program.cs</code>.</li>
+<li>Ajouter son lien dans <code>Shared/SideBar.razor</code>.</li>
+</ol>
+<h3 id="pages">Pages</h3>
+<ul>
+<li>Une page s'affiche dans le MainPanel et remplit le DetailPanel avec <code>&lt;DetailPanel IsOpen=&quot;...&quot;&gt;</code>, toujours présent mais ouvert seulement si un élément est sélectionné.</li>
+<li>L'élément sélectionné vient de l'adresse (<code>@page &quot;/jobs/{Id:guid}&quot;</code>), pas d'une variable du composant.</li>
+</ul>
+<h2 id="règles-de-nommage">Règles de nommage</h2>
+<p>Le code est en anglais ; les textes affichés, les commentaires et la documentation sont en français.</p>
+<table style="--other-columns: 2">
+<thead>
+<tr>
+<th>Élément</th>
+<th>Règle</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier d'une fonctionnalité</td>
+<td>PascalCase, au pluriel si elle gère une liste</td>
+<td><code>Features/Jobs/</code></td>
+</tr>
+<tr>
+<td>Espace de noms</td>
+<td>Suit le dossier</td>
+<td><code>DataVerse.Features.Jobs</code></td>
+</tr>
+<tr>
+<td>Page</td>
+<td><code>&lt;Modèle&gt;Page.razor</code></td>
+<td><code>JobPage.razor</code></td>
+</tr>
+<tr>
+<td>Déclaration des services</td>
+<td><code>&lt;Modèle&gt;ServiceInstaller.cs</code>, méthode <code>Add&lt;Fonctionnalité&gt;()</code></td>
+<td><code>JobServiceInstaller.cs</code>, <code>AddJobs()</code></td>
+</tr>
+<tr>
+<td>Modèle</td>
+<td><code>&lt;Modèle&gt;Item</code></td>
+<td><code>JobItem</code>, <code>LogItem</code></td>
+</tr>
+<tr>
+<td>Accès aux données</td>
+<td><code>&lt;Modèle&gt;Store</code>, sans <code>Item</code></td>
+<td><code>JobStore</code>, <code>LogStore</code></td>
+</tr>
+<tr>
+<td>Adresse</td>
+<td>kebab-case, en anglais</td>
+<td><code>/jobs</code>, <code>/scheduled-tasks</code></td>
+</tr>
+<tr>
+<td>Type, méthode, propriété, constante</td>
+<td>PascalCase</td>
+<td><code>GetAll</code>, <code>DefaultUrl</code></td>
+</tr>
+<tr>
+<td>Paramètre, variable locale</td>
+<td>camelCase</td>
+<td><code>job</code></td>
+</tr>
+<tr>
+<td>Champ privé</td>
+<td><code>_camelCase</code></td>
+<td><code>_jobs</code></td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>Préfixe <code>I</code></td>
+<td><code>IJobSource</code></td>
+</tr>
+<tr>
+<td>Méthode asynchrone</td>
+<td>Suffixe <code>Async</code></td>
+<td><code>LoadAsync</code></td>
+</tr>
+<tr>
+<td>Énumération</td>
+<td>Singulier, valeurs en PascalCase</td>
+<td><code>JobStatus.Running</code></td>
+</tr>
+<tr>
+<td>Booléen</td>
+<td>Se lit comme une affirmation</td>
+<td><code>IsRunning</code>, <code>HasErrors</code></td>
+</tr>
+<tr>
+<td>Classe CSS</td>
+<td>kebab-case</td>
+<td><code>detail-panel</code></td>
+</tr>
+<tr>
+<td>Table SQLite</td>
+<td>PascalCase, au pluriel ; colonnes en PascalCase</td>
+<td><code>Jobs</code>, <code>StartedAt</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Un fichier par type, au nom du type. Exception : une petite énumération peut rester avec le modèle qui l'utilise.</li>
+<li>Pas d'abréviations, sauf les usuelles (<code>Id</code>, <code>Url</code>).</li>
+<li>Éviter <code>Shared</code>, <code>Common</code>, <code>Helper</code> ou <code>Manager</code> dans un nom de type ou de fonctionnalité : dire ce que fait le code.</li>
+</ul>
+<h2 id="pièges">Pièges</h2>
+<ul>
+<li><strong>Exe unique :</strong> les cibles <code>EmbedWebFiles</code> et <code>RemoveLooseWebFiles</code> de <code>DataVerse.csproj</code> embarquent <code>wwwroot</code> et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (<code>_ComputeFilesToBundle</code>, <code>_PublishStaticWebAssetsTargetPath</code>). Après une modification du <code>.csproj</code> ou un changement de SDK, tester l'exe copié <strong>seul</strong> dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.</li>
+<li><strong>Chemins :</strong> <code>AppContext.BaseDirectory</code> est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via <code>Environment.ProcessPath</code>.</li>
+<li><strong>Base de données :</strong> il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.</li>
+<li><strong>Synchronisation :</strong> pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser <code>InvokeAsync</code> et se désabonner dans <code>Dispose</code>.</li>
+</ul>
+</main>
+</body>
+</html>

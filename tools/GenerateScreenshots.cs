@@ -2,7 +2,7 @@
 #:property PublishAot=false
 
 // Prend les captures d'écran de SPEC.html dans tools/screens/, avec l'application lancée sur un autre port et Microsoft Edge.
-// À lancer depuis la racine du dépôt : dotnet run --file tools/SpecScreens.cs, puis dotnet run --file tools/SpecHtml.cs
+// À lancer depuis la racine du dépôt : dotnet run --file tools/GenerateScreenshots.cs, puis dotnet run --file tools/GenerateHtml.cs
 using System.Diagnostics;
 using Microsoft.Playwright;
 
