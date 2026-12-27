@@ -27,7 +27,7 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
   - La dernière colonne des tableaux prend le reste de la largeur.
   - Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».
   - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/captures/`, intégrées en base64.
-- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/RefreshHtmlAndCaptures.cs` (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.
+- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/RefreshHtmlAndCaptures.cs` (Microsoft Edge requis). L'outil compile et lance lui-même l'application, sur le port 5099, puis régénère la doc HTML. Fermer d'abord l'application si elle tourne depuis `src`.
 
 ## Commandes
 
