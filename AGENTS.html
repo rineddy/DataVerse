@@ -42,8 +42,9 @@ th { background: var(--surface); }
 <a class="level-2" href="#spécification">Spécification</a>
 <a class="level-3" href="#générer-la-doc-html">Générer la doc HTML</a>
 <a class="level-2" href="#commandes">Commandes</a>
-<a class="level-3" href="#utiliser-vs-code">Utiliser VS Code</a>
 <a class="level-3" href="#utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</a>
+<a class="level-3" href="#utiliser-vs-code">Utiliser VS Code</a>
+<a class="level-3" href="#utiliser-visual-studio">Utiliser Visual Studio</a>
 <a class="level-2" href="#contraintes-techniques">Contraintes techniques</a>
 <a class="level-2" href="#architecture--vertical-slices">Architecture : vertical slices</a>
 <a class="level-3" href="#ajouter-une-fonctionnalité">Ajouter une fonctionnalité</a>
@@ -77,7 +78,7 @@ th { background: var(--surface); }
 <li>Les maquettes des écrans en caractères sont remplacées par les captures de <code>tools/screens/</code>, intégrées en base64.</li>
 </ul>
 </li>
-<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/GenerateScreenshots.cs</code> (Microsoft Edge requis), puis régénérer <code>SPEC.html</code>. L'outil lance lui-même l'application, sur le port 5099.</li>
+<li><strong>Captures :</strong> après un changement visible de l'interface, les refaire avec <code>dotnet run --file tools/GenerateScreenshots.cs</code> (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.</li>
 </ul>
 <h2 id="commandes">Commandes</h2>
 <p>Prérequis : SDK .NET 10. Le code est dans <code>src/</code> ; les commandes se lancent depuis la racine du dépôt.</p>
@@ -107,7 +108,7 @@ th { background: var(--surface); }
 <td><strong>Déboguer</strong></td>
 <td>Debug</td>
 <td><strong>Oui</strong></td>
-<td>Aucune : passer par VS Code</td>
+<td>Aucune : passer par VS Code ou Visual Studio</td>
 </tr>
 <tr>
 <td><strong>Lancer sans débogueur</strong></td>
@@ -121,6 +122,18 @@ th { background: var(--surface); }
 <td>Non</td>
 <td><code>dotnet publish src -c Release -o publish</code></td>
 </tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td>Sans objet</td>
+<td>Non</td>
+<td><code>dotnet run --file tools/GenerateHtml.cs</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td>Sans objet</td>
+<td>Non</td>
+<td><code>dotnet run --file tools/GenerateScreenshots.cs</code></td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -128,6 +141,51 @@ th { background: var(--surface); }
 <li><strong>Publier :</strong> fermer d'abord l'application si elle tourne depuis <code>publish</code>.</li>
 </ul>
 <p>Il n'y a pas de tests automatisés.</p>
+<h3 id="utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</h3>
+<p>Lancer <code>claude</code>, <code>gemini</code> ou <code>copilot</code> depuis la racine du dépôt, puis taper la demande.</p>
+<table style="--other-columns: 1">
+<thead>
+<tr>
+<th>Tâche du projet</th>
+<th>Taper votre demande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler</strong></td>
+<td><code>Compiler</code></td>
+</tr>
+<tr>
+<td><strong>Développer</strong></td>
+<td><code>Développer</code></td>
+</tr>
+<tr>
+<td><strong>Déboguer</strong></td>
+<td>Aucune : passer par VS Code ou Visual Studio</td>
+</tr>
+<tr>
+<td><strong>Lancer sans débogueur</strong></td>
+<td><code>Lancer</code></td>
+</tr>
+<tr>
+<td><strong>Publier</strong></td>
+<td><code>Publier</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td><code>Refaire la doc</code></td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td><code>Refaire la doc avec les captures</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
+<li><strong>Consignes :</strong> Claude Code (2.1.277 ou plus récent) et Copilot lisent <code>AGENTS.md</code> seuls ; Gemini le lit grâce à <code>.gemini/settings.json</code>. Ne pas créer de <code>CLAUDE.md</code> : Claude Code le lirait à la place de <code>AGENTS.md</code>.</li>
+<li><strong>Gemini et Copilot :</strong> taper <code>Refaire la doc</code> après une modification de <code>SPEC.md</code> ou de <code>AGENTS.md</code>, car le hook est propre à Claude Code.</li>
+</ul>
 <h3 id="utiliser-vs-code">Utiliser VS Code</h3>
 <p>Ouvrir <code>DataVerse.code-workspace</code>, et non le dossier, pour avoir ces tâches.</p>
 <table style="--other-columns: 2">
@@ -164,44 +222,69 @@ th { background: var(--surface); }
 <td>Aucun</td>
 <td>Terminal → Run Task… → Publier</td>
 </tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Refaire la doc HTML</td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td>Aucun</td>
+<td>Terminal → Run Task… → Refaire la doc HTML avec les captures</td>
+</tr>
 </tbody>
 </table>
-<h3 id="utiliser-un-terminal-agentique-claude-gemini-copilot">Utiliser un terminal agentique (Claude, Gemini, Copilot)</h3>
-<p>Lancer <code>claude</code>, <code>gemini</code> ou <code>copilot</code> depuis la racine du dépôt, puis taper la demande.</p>
-<table style="--other-columns: 1">
+<h3 id="utiliser-visual-studio">Utiliser Visual Studio</h3>
+<p>Ouvrir <code>DataVerse.slnx</code> avec Visual Studio 2026, nécessaire pour .NET 10.</p>
+<table style="--other-columns: 2">
 <thead>
 <tr>
 <th>Tâche du projet</th>
-<th>Taper votre demande</th>
+<th>Raccourci</th>
+<th>Menu</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Compiler</strong></td>
-<td><code>Compiler</code></td>
+<td><code>Ctrl+Maj+B</code></td>
+<td>Build → Build Solution</td>
 </tr>
 <tr>
 <td><strong>Développer</strong></td>
-<td><code>Développer</code></td>
+<td>Aucun</td>
+<td>Aucun : taper la commande dans View → Terminal</td>
 </tr>
 <tr>
 <td><strong>Déboguer</strong></td>
-<td>Aucune : passer par VS Code</td>
+<td><code>F5</code></td>
+<td>Debug → Start Debugging</td>
 </tr>
 <tr>
 <td><strong>Lancer sans débogueur</strong></td>
-<td><code>Lancer</code></td>
+<td><code>Ctrl+F5</code></td>
+<td>Debug → Start Without Debugging</td>
 </tr>
 <tr>
 <td><strong>Publier</strong></td>
-<td><code>Publier</code></td>
+<td>Aucun</td>
+<td>Aucun : taper la commande dans View → Terminal</td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML</strong></td>
+<td>Aucun</td>
+<td>Aucun : taper la commande dans View → Terminal</td>
+</tr>
+<tr>
+<td><strong>Refaire la doc HTML avec les captures</strong></td>
+<td>Aucun</td>
+<td>Aucun : taper la commande dans View → Terminal</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Pour l'agent :</strong> ces mots désignent les commandes du premier tableau. Exécuter <code>Développer</code> et <code>Lancer</code> en arrière-plan, car elles ne se terminent pas.</li>
-<li><strong>Consignes :</strong> Claude Code (2.1.277 ou plus récent) et Copilot lisent <code>AGENTS.md</code> seuls ; Gemini le lit grâce à <code>.gemini/settings.json</code>. Ne pas créer de <code>CLAUDE.md</code> : Claude Code le lirait à la place de <code>AGENTS.md</code>.</li>
-<li><strong>Gemini et Copilot :</strong> régénérer la doc HTML à la main, car le hook est propre à Claude Code.</li>
+<li><strong>Commandes à taper :</strong> celles du premier tableau, depuis la racine du dépôt.</li>
+<li><strong>Publier :</strong> ne pas passer par Build → Publish, qui demande de créer un profil de publication.</li>
 </ul>
 <h2 id="contraintes-techniques">Contraintes techniques</h2>
 <ul>

@@ -24,7 +24,7 @@ Application intranet Blazor Server (.NET 10, C# 14, SQLite), distribuée en un s
   - La dernière colonne des tableaux prend le reste de la largeur.
   - Les dessins des icônes en caractères sont remplacés par des SVG de 64 × 64 px, tracés d'après le tableau « Icônes SVG ».
   - Les maquettes des écrans en caractères sont remplacées par les captures de `tools/screens/`, intégrées en base64.
-- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/GenerateScreenshots.cs` (Microsoft Edge requis), puis régénérer `SPEC.html`. L'outil lance lui-même l'application, sur le port 5099.
+- **Captures :** après un changement visible de l'interface, les refaire avec `dotnet run --file tools/GenerateScreenshots.cs` (Microsoft Edge requis). L'outil lance lui-même l'application, sur le port 5099, puis régénère la doc HTML.
 
 ## Commandes
 
@@ -34,14 +34,34 @@ Prérequis : SDK .NET 10. Le code est dans `src/` ; les commandes se lancent dep
 |---|---|---|---|
 | **Compiler** | Debug | Non | `dotnet build src` |
 | **Développer** | Debug | Non, mais rechargement à chaud | `dotnet watch --project src --non-interactive` |
-| **Déboguer** | Debug | **Oui** | Aucune : passer par VS Code |
+| **Déboguer** | Debug | **Oui** | Aucune : passer par VS Code ou Visual Studio |
 | **Lancer sans débogueur** | Debug | Non | `dotnet run --project src` |
 | **Publier** | **Release** | Non | `dotnet publish src -c Release -o publish` |
+| **Refaire la doc HTML** | Sans objet | Non | `dotnet run --file tools/GenerateHtml.cs` |
+| **Refaire la doc HTML avec les captures** | Sans objet | Non | `dotnet run --file tools/GenerateScreenshots.cs` |
 
 - **Développer :** l'application est sur `http://localhost:5000`, selon `src/Properties/launchSettings.json`. La laisser tourner au lieu de publier et relancer à chaque changement.
 - **Publier :** fermer d'abord l'application si elle tourne depuis `publish`.
 
 Il n'y a pas de tests automatisés.
+
+### Utiliser un terminal agentique (Claude, Gemini, Copilot)
+
+Lancer `claude`, `gemini` ou `copilot` depuis la racine du dépôt, puis taper la demande.
+
+| Tâche du projet | Taper votre demande |
+|---|---|
+| **Compiler** | `Compiler` |
+| **Développer** | `Développer` |
+| **Déboguer** | Aucune : passer par VS Code ou Visual Studio |
+| **Lancer sans débogueur** | `Lancer` |
+| **Publier** | `Publier` |
+| **Refaire la doc HTML** | `Refaire la doc` |
+| **Refaire la doc HTML avec les captures** | `Refaire la doc avec les captures` |
+
+- **Pour l'agent :** ces mots désignent les commandes du premier tableau. Exécuter `Développer` et `Lancer` en arrière-plan, car elles ne se terminent pas.
+- **Consignes :** Claude Code (2.1.277 ou plus récent) et Copilot lisent `AGENTS.md` seuls ; Gemini le lit grâce à `.gemini/settings.json`. Ne pas créer de `CLAUDE.md` : Claude Code le lirait à la place de `AGENTS.md`.
+- **Gemini et Copilot :** taper `Refaire la doc` après une modification de `SPEC.md` ou de `AGENTS.md`, car le hook est propre à Claude Code.
 
 ### Utiliser VS Code
 
@@ -54,22 +74,25 @@ Ouvrir `DataVerse.code-workspace`, et non le dossier, pour avoir ces tâches.
 | **Déboguer** | `F5` | Run → Start Debugging |
 | **Lancer sans débogueur** | `Ctrl+F5` | Run → Run Without Debugging |
 | **Publier** | Aucun | Terminal → Run Task… → Publier |
+| **Refaire la doc HTML** | Aucun | Terminal → Run Task… → Refaire la doc HTML |
+| **Refaire la doc HTML avec les captures** | Aucun | Terminal → Run Task… → Refaire la doc HTML avec les captures |
 
-### Utiliser un terminal agentique (Claude, Gemini, Copilot)
+### Utiliser Visual Studio
 
-Lancer `claude`, `gemini` ou `copilot` depuis la racine du dépôt, puis taper la demande.
+Ouvrir `DataVerse.slnx` avec Visual Studio 2026, nécessaire pour .NET 10.
 
-| Tâche du projet | Taper votre demande |
-|---|---|
-| **Compiler** | `Compiler` |
-| **Développer** | `Développer` |
-| **Déboguer** | Aucune : passer par VS Code |
-| **Lancer sans débogueur** | `Lancer` |
-| **Publier** | `Publier` |
+| Tâche du projet | Raccourci | Menu |
+|---|---|---|
+| **Compiler** | `Ctrl+Maj+B` | Build → Build Solution |
+| **Développer** | Aucun | Aucun : taper la commande dans View → Terminal |
+| **Déboguer** | `F5` | Debug → Start Debugging |
+| **Lancer sans débogueur** | `Ctrl+F5` | Debug → Start Without Debugging |
+| **Publier** | Aucun | Aucun : taper la commande dans View → Terminal |
+| **Refaire la doc HTML** | Aucun | Aucun : taper la commande dans View → Terminal |
+| **Refaire la doc HTML avec les captures** | Aucun | Aucun : taper la commande dans View → Terminal |
 
-- **Pour l'agent :** ces mots désignent les commandes du premier tableau. Exécuter `Développer` et `Lancer` en arrière-plan, car elles ne se terminent pas.
-- **Consignes :** Claude Code (2.1.277 ou plus récent) et Copilot lisent `AGENTS.md` seuls ; Gemini le lit grâce à `.gemini/settings.json`. Ne pas créer de `CLAUDE.md` : Claude Code le lirait à la place de `AGENTS.md`.
-- **Gemini et Copilot :** régénérer la doc HTML à la main, car le hook est propre à Claude Code.
+- **Commandes à taper :** celles du premier tableau, depuis la racine du dépôt.
+- **Publier :** ne pas passer par Build → Publish, qui demande de créer un profil de publication.
 
 ## Contraintes techniques
 
