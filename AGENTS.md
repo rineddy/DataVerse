@@ -179,6 +179,7 @@ Le code est en anglais ; les textes affichés, les commentaires et la documentat
 
 - **Exe unique :** les cibles `EmbedWebFiles` et `RemoveLooseWebFiles` de `DataVerse.csproj` embarquent `wwwroot` et le manifeste, que le SDK copie sinon à côté de l'exe. Elles utilisent des cibles internes du SDK (`_ComputeFilesToBundle`, `_PublishStaticWebAssetsTargetPath`). Après une modification du `.csproj` ou un changement de SDK, tester l'exe copié **seul** dans un dossier vide : à côté des fichiers web, un exe incomplet semble fonctionner.
 - **Profil de publication :** Visual Studio ne définit pas `_IsPublishing`, donc `Publier.pubxml` recopie les réglages de publication de `DataVerse.csproj`. Modifier les deux ensemble.
+- **Lancement dans VS Code :** la configuration de `F5` et `Ctrl+F5` reste dans `.vscode/launch.json`. Dans `DataVerse.code-workspace`, VS Code ne transmet pas de dossier à l'extension C#, et le lancement échoue.
 - **Chemins :** `AppContext.BaseDirectory` est le dossier temporaire d'extraction de l'exe publié. Les données persistantes vont à côté de l'exe, via `Environment.ProcessPath`.
 - **Base de données :** il n'y a pas de système de migration : toute modification d'une table existante doit prévoir les bases déjà déployées.
 - **Synchronisation :** pour rafraîchir tous les navigateurs, un service singleton expose un événement. Un composant abonné doit utiliser `InvokeAsync` et se désabonner dans `Dispose`.
